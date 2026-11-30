@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 5: Graphs and Hashing · DSA Learning Hub · Kiran Mudaraddi</title>
+<meta name="description" content="Module 5 notes for 1BCS305: graphs, BFS, DFS, hashing, hash functions and collision handling.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#16212e;--mute:#566475;--line:#d9e0e8;--acc:#0f766e;--accbg:#e4f4f2;--code:#101a26;--codeink:#e6edf5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e141b;--card:#161e28;--ink:#e6edf5;--mute:#9aa8b8;--line:#2a3542;--acc:#4fd1c5;--accbg:#1b2a3a;--code:#0a1017}}
+:root[data-theme=dark]{--bg:#0e141b;--card:#161e28;--ink:#e6edf5;--mute:#9aa8b8;--line:#2a3542;--acc:#4fd1c5;--accbg:#1b2a3a;--code:#0a1017}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font-weight:600}header .sp{flex:1}
+header nav a{font-weight:400;color:var(--mute);margin-right:12px;font-size:14px}header nav a:hover,header nav a.cur{color:var(--acc)}
+button.t{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:4px 10px;cursor:pointer;font-size:16px}
+.hero{max-width:900px;margin:0 auto;padding:44px 20px 10px}
+.hero p.k{color:var(--acc);font-weight:600;margin:0 0 6px}
+h1{font:700 clamp(30px,5vw,46px)/1.12 Georgia,"Times New Roman",serif;margin:0 0 12px}
+.hero p{color:var(--mute);max-width:62ch}
+.toc{max-width:900px;margin:18px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px}
+.toc a{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;font-size:14px;color:var(--ink);text-decoration:none}
+.toc a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:900px;margin:0 auto;padding:10px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:22px 0}
+h2{font:700 26px/1.2 Georgia,serif;margin:0 0 10px}h3{font-size:18px;margin:24px 0 6px}h4{font-size:15px;margin:16px 0 4px;color:var(--acc)}
+p,li{max-width:75ch}code{background:var(--accbg);padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:10px 0}pre code{background:none;padding:0}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--accbg)}
+.note{border-left:4px solid var(--acc);background:var(--accbg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:14px}.flow span{background:var(--accbg);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}svg .n{fill:var(--accbg);stroke:var(--acc);stroke-width:1.6}svg text{fill:var(--ink);font:600 14px system-ui;text-anchor:middle;dominant-baseline:central}svg line,svg path.e{stroke:var(--mute);stroke-width:1.5;fill:none}svg .cap{font-weight:400;font-size:12px;fill:var(--mute)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px}.pn a{color:var(--acc);font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:24px 20px 40px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="index.html">DSA Learning Hub</a><nav><a href="index.html#module1">Module 1</a><a href="index.html#module2">Module 2</a><a href="module3.html">Module 3</a><a href="module4.html" class="">Module 4</a><a href="module5.html" class="cur">Module 5</a></nav><span class="sp"></span><button class="t" id="tg" aria-label="Toggle theme">☾</button></header>
+<div class="hero"><p class="k">Module 5 · 9 hours</p><h1>Graphs and Hashing</h1><p>Graph terminology, matrix and adjacency-list representations, BFS and DFS, hash tables, hash functions and collision handling, with C code and traces.</p></div>
+<div class="toc"><a href="#g1">Terminology</a><a href="#g2">Representation</a><a href="#g3">BFS</a><a href="#g4">DFS</a><a href="#h1">Hashing basics</a><a href="#h2">Hash functions</a><a href="#h3">Collisions</a><a href="#h4">Static and dynamic</a><a href="#cs">Case study</a><a href="#rev">Revision</a></div>
+<main>
+<section id="g1"><h2>1. Graph terminology</h2>
+<p>A <b>graph</b> G = (V, E) is a set of vertices V and a set of edges E connecting pairs of vertices.</p>
+<div class="tw"><table><tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Directed / undirected</td><td>Edges have a direction (u→v) / edges are unordered pairs</td></tr>
+<tr><td>Adjacent vertices</td><td>Joined by an edge</td></tr><tr><td>Degree</td><td>Edges at a vertex; directed graphs have in-degree and out-degree</td></tr>
+<tr><td>Path / cycle</td><td>Sequence of vertices joined by edges / path that starts and ends at the same vertex</td></tr>
+<tr><td>Connected graph</td><td>A path exists between every pair of vertices</td></tr><tr><td>Complete graph</td><td>Every pair of vertices is adjacent: n(n−1)/2 edges (undirected)</td></tr>
+<tr><td>Weighted graph</td><td>Each edge carries a cost</td></tr><tr><td>Subgraph / tree</td><td>Part of a graph / connected graph with no cycles (n−1 edges)</td></tr></table></div>
+<div class="note">Sum of degrees = 2 × number of edges (undirected graph). Maximum edges: n(n−1)/2 undirected, n(n−1) directed.</div></section>
+
+<section id="g2"><h2>2. Representation of graphs</h2>
+<p>Running example (undirected, vertices 0 to 4): edges 0–1, 0–2, 1–3, 2–3, 3–4.</p>
+<svg viewBox="0 0 360 170" role="img" aria-label="Example graph"><line x1="60" y1="85" x2="140" y2="35"/><line x1="60" y1="85" x2="140" y2="135"/><line x1="140" y1="35" x2="230" y2="85"/><line x1="140" y1="135" x2="230" y2="85"/><line x1="230" y1="85" x2="310" y2="85"/>
+<g><circle class="n" cx="60" cy="85" r="18"/><text x="60" y="85">0</text><circle class="n" cx="140" cy="35" r="18"/><text x="140" y="35">1</text><circle class="n" cx="140" cy="135" r="18"/><text x="140" y="135">2</text><circle class="n" cx="230" cy="85" r="18"/><text x="230" y="85">3</text><circle class="n" cx="310" cy="85" r="18"/><text x="310" y="85">4</text></g></svg>
+<h3>2.1 Adjacency matrix</h3>
+<div class="tw"><table><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><th>0</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><th>1</th><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><th>2</th><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><th>3</th><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><th>4</th><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr></table></div>
+<p>An n × n matrix with a[i][j] = 1 (or the weight) when an edge exists. Space O(n²); edge test O(1); symmetric for undirected graphs.</p>
+<pre><code>int a[10][10] = {0}, n;
+void addedge(int u, int v) { a[u][v] = a[v][u] = 1; }   /* undirected */</code></pre>
+<h3>2.2 Adjacency list</h3>
+<pre>0 → 1 → 2
+1 → 0 → 3
+2 → 0 → 3
+3 → 1 → 2 → 4
+4 → 3</pre>
+<pre><code>struct gnode { int vertex; struct gnode *next; };
+struct gnode *adj[10];
+
+void addedge(int u, int v) {
+    struct gnode *p = malloc(sizeof *p);
+    p-&gt;vertex = v;  p-&gt;next = adj[u];  adj[u] = p;   /* insert at front */
+}
+/* undirected: call addedge(u,v) and addedge(v,u) */</code></pre>
+<div class="tw"><table><tr><th></th><th>Matrix</th><th>List</th></tr><tr><td>Space</td><td>O(V²)</td><td>O(V + E)</td></tr><tr><td>Edge test</td><td>O(1)</td><td>O(degree)</td></tr><tr><td>Best for</td><td>Dense graphs</td><td>Sparse graphs</td></tr></table></div></section>
+
+<section id="g3"><h2>3. Breadth First Search (BFS)</h2>
+<p>BFS visits the start vertex, then all its neighbours, then their neighbours, level by level, using a <b>queue</b>.</p>
+<ol><li>Mark the start vertex visited and enqueue it.</li><li>Dequeue a vertex v and print it.</li><li>Enqueue every unvisited neighbour of v and mark it visited.</li><li>Repeat until the queue is empty.</li></ol>
+<pre><code>void bfs(int s) {                  /* matrix version */
+    int q[10], f = 0, r = 0, v, i;
+    visited[s] = 1;  q[r++] = s;
+    while (f &lt; r) {
+        v = q[f++];
+        printf("%d ", v);
+        for (i = 0; i &lt; n; i++)
+            if (a[v][i] &amp;&amp; !visited[i]) { visited[i] = 1; q[r++] = i; }
+    }
+}</code></pre>
+<div class="tw"><table><tr><th>Dequeued</th><th>Queue after</th><th>Output</th></tr><tr><td>0</td><td>1, 2</td><td>0</td></tr><tr><td>1</td><td>2, 3</td><td>0 1</td></tr><tr><td>2</td><td>3</td><td>0 1 2</td></tr><tr><td>3</td><td>4</td><td>0 1 2 3</td></tr><tr><td>4</td><td>empty</td><td>0 1 2 3 4</td></tr></table></div>
+<p>Complexity: O(V²) with a matrix, O(V + E) with lists. Uses: shortest path in unweighted graphs, connectivity, level-wise exploration.</p></section>
+
+<section id="g4"><h2>4. Depth First Search (DFS)</h2>
+<p>DFS goes as deep as possible along a path before backtracking, using recursion (or an explicit <b>stack</b>).</p>
+<pre><code>void dfs(int v) {
+    int i;
+    visited[v] = 1;
+    printf("%d ", v);
+    for (i = 0; i &lt; n; i++)
+        if (a[v][i] &amp;&amp; !visited[i])
+            dfs(i);
+}</code></pre>
+<p><b>Trace from 0</b> (lowest-numbered neighbour first): 0 → 1 → 3 → 2 (neighbours 0 and 3 already visited, backtrack) → back to 3 → 4. Output: <code>0 1 3 2 4</code>.</p>
+<div class="note">For a disconnected graph, call BFS or DFS from every unvisited vertex; each call explores one connected component. Complexity matches BFS: O(V²) matrix, O(V + E) list.</div></section>
+
+<section id="h1"><h2>5. Hashing: definition and hash tables</h2>
+<p><b>Hashing</b> maps a key directly to a position in a table using a <b>hash function</b> h(key), giving average O(1) search, insert and delete.</p>
+<ul><li><b>Hash table:</b> array of m slots (buckets), indices 0 to m−1.</li><li><b>Load factor</b> α = n / m (keys stored ÷ table size). Performance drops as α grows.</li><li><b>Collision:</b> two different keys give the same hash value.</li><li><b>Bucket organization:</b> one record per slot (open addressing) or a chain/bucket of several records per slot.</li></ul></section>
+
+<section id="h2"><h2>6. Hash functions</h2>
+<div class="tw"><table><tr><th>Method</th><th>Idea</th><th>Example (m = 10 or as stated)</th></tr>
+<tr><td>Division</td><td>h(k) = k mod m (choose m prime)</td><td>h(125) = 125 mod 10 = 5</td></tr>
+<tr><td>Multiplication</td><td>h(k) = ⌊m · frac(k · A)⌋, 0 &lt; A &lt; 1</td><td>A ≈ 0.618</td></tr>
+<tr><td>Mid-square</td><td>Square the key, take the middle digits</td><td>k = 123 → 15129 → middle digits 12</td></tr>
+<tr><td>Folding</td><td>Split the key into parts and add them</td><td>k = 12345 → 12 + 34 + 5 = 51 → 51 mod 10 = 1</td></tr>
+<tr><td>Digit extraction</td><td>Pick selected digits of the key</td><td>k = 7654321, digits 2 and 5 → 62</td></tr></table></div>
+<p>A good hash function is fast to compute, spreads keys uniformly, and uses the whole key.</p></section>
+
+<section id="h3"><h2>7. Collision handling techniques</h2>
+<h3>7.1 Separate chaining (closed addressing)</h3>
+<p>Each slot holds a linked list of all keys that hash to it. Insert at the head; search the list. No overflow, and α may exceed 1.</p>
+<h3>7.2 Open addressing</h3>
+<p>All keys live in the table; on a collision, probe other slots using a probe sequence h(k, i).</p>
+<div class="tw"><table><tr><th>Technique</th><th>Probe sequence</th><th>Drawback</th></tr>
+<tr><td>Linear probing</td><td>(h(k) + i) mod m</td><td>Primary clustering</td></tr>
+<tr><td>Quadratic probing</td><td>(h(k) + c<sub>1</sub>i + c<sub>2</sub>i²) mod m</td><td>Secondary clustering</td></tr>
+<tr><td>Double hashing</td><td>(h<sub>1</sub>(k) + i·h<sub>2</sub>(k)) mod m</td><td>Needs a second good hash function</td></tr></table></div>
+<h4>Worked example: linear probing, m = 10, h(k) = k mod 10</h4>
+<p>Insert 25, 36, 15, 45, 55. Key 25 goes to 5; 36 to 6; 15 hashes to 5 (taken), probes 6 (taken), lands at 7; 45 lands at 8; 55 lands at 9.</p>
+<div class="tw"><table><tr><th>Index</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><td>Key</td><td></td><td></td><td></td><td></td><td></td><td>25</td><td>36</td><td>15</td><td>45</td><td>55</td></tr></table></div>
+<pre><code>void insert(int key) {
+    int i, idx;
+    for (i = 0; i &lt; M; i++) {
+        idx = (key % M + i) % M;
+        if (table[idx] == -1) { table[idx] = key; return; }   /* -1 = empty */
+    }
+    printf("Table full\n");
+}</code></pre>
+<div class="note">Deleting from an open-addressed table needs a "deleted" marker; simply emptying a slot breaks later searches.</div></section>
+
+<section id="h4"><h2>8. Static and dynamic hashing</h2>
+<div class="tw"><table><tr><th>Point</th><th>Static hashing</th><th>Dynamic hashing</th></tr>
+<tr><td>Table size</td><td>Fixed number of buckets</td><td>Grows and shrinks as records change</td></tr>
+<tr><td>Overflow</td><td>Handled by overflow chains or probing; long chains slow access</td><td>Buckets split instead of long chains</td></tr>
+<tr><td>Reorganization</td><td>Full rehash needed to resize</td><td>Incremental, only the affected bucket</td></tr>
+<tr><td>Examples</td><td>Division hashing with chaining</td><td>Extendible hashing, linear hashing</td></tr></table></div>
+<p><b>Extendible hashing:</b> a directory of 2<sup>d</sup> pointers is indexed by the first d bits of the hash value. When a bucket overflows it splits, and the directory doubles only if the bucket's local depth would exceed d. Used in database storage.</p></section>
+
+<section id="cs"><h2>9. Case study: real-world applications</h2>
+<div class="tw"><table><tr><th>Structure</th><th>Application</th></tr>
+<tr><td>Graph (BFS)</td><td>Social network "friends within 2 hops", web crawling, shortest hops in a network</td></tr>
+<tr><td>Graph (DFS)</td><td>Cycle detection, maze solving, topological ordering of tasks, finding connected components</td></tr>
+<tr><td>Graph (general)</td><td>Road maps, flight routes, computer networks, dependency graphs</td></tr>
+<tr><td>Hash table</td><td>Symbol tables in compilers, caches, database indexes, password verification, spell-checkers</td></tr></table></div>
+<div class="note"><b>Case:</b> a campus map with buildings as vertices and walkways as edges. BFS gives the route with the fewest walkways; DFS checks whether every building is reachable. A hash table keyed by building code finds a building record in O(1) on average.</div></section>
+
+<section id="rev"><h2>10. Quick revision and practice</h2>
+<ul><li>Matrix O(V²) space, list O(V+E). BFS uses a queue, DFS a stack or recursion.</li><li>Load factor α = n/m. Chaining allows α &gt; 1; open addressing needs α &lt; 1.</li><li>Linear probing causes primary clustering; double hashing reduces clustering.</li></ul>
+<h3>Short answer (2 marks)</h3><ol><li>Define a graph, a path and a connected graph.</li><li>Compare adjacency matrix and adjacency list.</li><li>What is a collision? Name two ways to handle it.</li><li>Differentiate static and dynamic hashing.</li></ol>
+<h3>Long answer (5–10 marks)</h3><ol><li>Explain BFS with an algorithm and trace it on a 6-vertex graph.</li><li>Explain DFS with a C function and compare it with BFS.</li><li>Insert 31, 12, 41, 22, 52 into a table of size 10 using linear probing, then using chaining.</li><li>Explain any three hash functions with examples.</li></ol>
+<details><summary>Answer check: Q3</summary><p>Hash values: 31→1, 12→2, 41→1, 22→2, 52→2. Linear probing: 31 at 1, 12 at 2, 41 at 3, 22 at 4, 52 at 5. Chaining: slot 1 holds 41 → 31, slot 2 holds 52 → 22 → 12 (head insertion).</p></details>
+<div class="pn"><a href="module4.html">‹ Module 4: Trees and BST</a><a href="index.html">Back to Learning Hub ›</a></div></section>
+</main>
+<footer>Data Structures and Applications · 1BCS305 · III Semester CSE (AI) · BITM, Ballari<br>Prepared and maintained by Prof. Kiran Mudaraddi</footer>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('tg');
+try{var s=localStorage.getItem('dsa-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.onclick=function(){var d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);var n=d?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('dsa-theme',n)}catch(e){}}})();
+</script>
+</body></html>
