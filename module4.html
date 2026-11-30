@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Module 4 Data Structures and Applications notes for 1BCS305, BITM Ballari."><title>Module 4: Trees and Binary Search Trees | DSA Learning Hub</title><style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#182235;--muted:#5d6b80;--line:#dfe5ef;--accent:#315fa8;--soft:#eaf1ff;--code:#111827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Inter,system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#203d79,#65428c);color:white;padding:34px max(22px,calc((100% - 1080px)/2))}
+header a{color:white;text-decoration:none}header h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:12px 0}
+header p{max-width:760px;color:#edf0ff}.wrap{max-width:1080px;margin:auto;padding:22px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 24px}nav a,.btn{background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:9px;color:var(--accent);text-decoration:none;font-weight:700;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0;scroll-margin-top:16px}
+h2{margin:0 0 8px;font-size:25px}h3{margin:20px 0 6px;font-size:18px}h4{margin:15px 0 5px}
+.lead{color:var(--muted)}.tag{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#f8faff;border:1px solid var(--line);border-radius:11px;padding:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}th{background:var(--soft)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+pre{background:var(--code);color:#e5e7eb;padding:16px;border-radius:10px;overflow:auto;font:13px/1.6 Consolas,monospace}
+.callout{background:var(--soft);border-left:4px solid var(--accent);padding:12px 15px;border-radius:8px;margin:14px 0}
+li{margin:5px 0}.quiz{border:1px solid var(--line);padding:14px;border-radius:10px;margin:12px 0}.quiz label{display:block;margin:6px 0}.quiz button{background:var(--accent);color:white;border:0;padding:8px 12px;border-radius:7px;cursor:pointer}.feedback{font-weight:700;margin-top:7px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:650px){.wrap{padding:14px}.grid{grid-template-columns:1fr}section{padding:16px}header{padding:28px 20px}}
+</style></head><body><header><a href="index.html">← Kiran Mudaraddi · DSA Learning Hub</a><div class="tag" style="color:#dbeafe;margin-top:22px">1BCS305 · DATA STRUCTURES AND APPLICATIONS · 9 HOURS</div><h1>Module 4: Trees and Binary Search Trees</h1><p>Understand hierarchical data, binary-tree representations, traversals, threaded trees, BST operations and expression evaluation.</p></header><main class="wrap"><nav><a href="index.html">Home</a><a href="module3.html">Module 3</a><a href="module4.html">Module 4</a><a href="module5.html">Module 5</a></nav>
+<section><div class="tag">Learning outcomes</div><h2>What you will learn</h2><ul><li>Explain tree terminology and binary-tree properties.</li><li>Represent binary trees using arrays and linked nodes.</li><li>Perform preorder, inorder and postorder traversals.</li><li>Describe threaded binary trees and their purpose.</li><li>Search, insert and delete nodes in a Binary Search Tree (BST).</li><li>Connect expression trees with arithmetic-expression evaluation.</li></ul></section>
+<section><div class="tag">4.1 · Tree fundamentals</div><h2>Tree terminologies</h2><p>A <strong>tree</strong> is a non-linear hierarchical data structure consisting of nodes connected by edges. It has one root node, and every other node has exactly one parent.</p><div class="grid"><div class="card"><b>Root</b><p>Topmost node; has no parent.</p></div><div class="card"><b>Parent / child</b><p>Direct predecessor / successor in the hierarchy.</p></div><div class="card"><b>Sibling</b><p>Nodes that share the same parent.</p></div><div class="card"><b>Leaf node</b><p>Node with no children.</p></div><div class="card"><b>Degree</b><p>Number of children of a node; tree degree is the maximum node degree.</p></div><div class="card"><b>Level / depth</b><p>Number of edges from the root to a node (root depth is 0).</p></div><div class="card"><b>Height</b><p>Number of edges on the longest downward path to a leaf.</p></div><div class="card"><b>Subtree</b><p>A node together with all its descendants.</p></div></div><h3>Illustrative tree</h3><pre>          A                 A is root
+        /   \
+       B     C              B and C are children of A
+      / \     \
+     D   E     F            D, E and F are leaves</pre><div class="callout">A tree with n nodes has exactly n − 1 edges. In a tree, there is exactly one simple path between any pair of nodes.</div></section>
+<section><div class="tag">4.2 · Binary trees</div><h2>Binary trees and their properties</h2><p>A <strong>binary tree</strong> is a tree in which each node has at most two children, called the left child and right child.</p><div class="scroll"><table><tr><th>Type</th><th>Meaning</th></tr><tr><td>Full / strict</td><td>Every node has either 0 or exactly 2 children.</td></tr><tr><td>Complete</td><td>Every level is full except possibly the last; last-level nodes are filled from left to right.</td></tr><tr><td>Perfect</td><td>All internal nodes have two children and all leaves are at the same level.</td></tr><tr><td>Skewed</td><td>Every internal node has only one child; left-skewed or right-skewed.</td></tr><tr><td>Balanced</td><td>Height is kept small relative to the number of nodes.</td></tr></table></div><h3>Important properties (root at level 0)</h3><ul><li>Maximum nodes at level i = 2<sup>i</sup>.</li><li>Maximum nodes in a binary tree of height h = 2<sup>h+1</sup> − 1.</li><li>Minimum nodes for height h = h + 1 (a skewed tree).</li><li>For n nodes, the number of edges is n − 1.</li><li>In a non-empty full binary tree, if I is the number of internal nodes and L the number of leaves, then L = I + 1.</li></ul><div class="callout">Example: a perfect binary tree of height 2 has at most 1 + 2 + 4 = 7 nodes and 4 leaves.</div></section>
+<section><div class="tag">4.3 · Representations</div><h2>Array and linked representation</h2><h3>Array representation</h3><p>Store nodes level by level in an array. With zero-based indexing, for a node at index i:</p><ul><li>Left child index = 2i + 1</li><li>Right child index = 2i + 2</li><li>Parent index = floor((i − 1) / 2), for i &gt; 0</li></ul><pre>Index:  0   1   2   3   4   5   6
+Node:   A   B   C   D   E   F   -
+          /   \
+         B     C
+        / \   /
+       D   E F</pre><p>Array representation is simple and space-efficient for complete trees, but can waste space for sparse or skewed trees.</p><h3>Linked representation</h3><pre>struct node {
+    int data;
+    struct node *left;
+    struct node *right;
+};</pre><p>Each node stores data and two pointers. A missing child is represented by NULL. Linked representation grows dynamically and is suitable for irregular trees, but requires pointer memory.</p><div class="scroll"><table><tr><th>Aspect</th><th>Array</th><th>Linked</th></tr><tr><td>Memory</td><td>Preallocated slots; gaps may be unused</td><td>Allocated node by node</td></tr><tr><td>Child access</td><td>Index calculation</td><td>Follow pointers</td></tr><tr><td>Best suited</td><td>Complete / nearly complete trees</td><td>General, sparse trees</td></tr></table></div></section>
+<section><div class="tag">4.4 · Traversals</div><h2>Binary tree traversals</h2><p>Traversal means visiting every node exactly once in a defined order. Consider this tree:</p><pre>          A
+        /   \
+       B     C
+      / \   / \
+     D   E F   G</pre><div class="grid"><div class="card"><b>Preorder (NLR)</b><p>Visit Node, then Left subtree, then Right subtree.</p><code>A B D E C F G</code></div><div class="card"><b>Inorder (LNR)</b><p>Visit Left subtree, then Node, then Right subtree.</p><code>D B E A F C G</code></div><div class="card"><b>Postorder (LRN)</b><p>Visit Left subtree, then Right subtree, then Node.</p><code>D E B F G C A</code></div><div class="card"><b>Level order</b><p>Visit level by level, usually using a queue.</p><code>A B C D E F G</code></div></div><h3>Recursive C algorithms</h3><pre>void preorder(struct node *root) {
+    if (root != NULL) {
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+void inorder(struct node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
+    }
+}
+
+void postorder(struct node *root) {
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
+    }
+}</pre><div class="callout">Remember: inorder traversal of a Binary Search Tree visits keys in ascending order.</div></section>
+<section><div class="tag">4.5 · Threaded trees</div><h2>Threaded binary trees</h2><p>In an ordinary linked binary tree, NULL left or right pointers do not lead to children. A <strong>threaded binary tree</strong> uses one or both of these NULL pointers to store links to a node's inorder predecessor or successor.</p><div class="scroll"><table><tr><th>Type</th><th>Description</th></tr><tr><td>Left-threaded</td><td>NULL left pointer may point to inorder predecessor.</td></tr><tr><td>Right-threaded</td><td>NULL right pointer may point to inorder successor.</td></tr><tr><td>Fully / double threaded</td><td>Both left and right NULL links may be used as threads.</td></tr></table></div><p>Implementations commonly maintain tag bits (for example, ltag and rtag) to distinguish a child pointer from a thread.</p><h3>Advantages and limitations</h3><ul><li>Inorder traversal can be performed without recursion or an auxiliary stack.</li><li>Previously unused NULL links are put to work.</li><li>Insertion and deletion are more complex because threads must be maintained correctly.</li></ul></section>
+<section><div class="tag">4.6 · Binary Search Trees</div><h2>Binary Search Tree (BST)</h2><p>A BST is a binary tree with an ordering rule: all keys in a node's left subtree are smaller than the node's key, and all keys in its right subtree are larger (assuming distinct keys).</p><pre>             50
+           /    \
+         30      70
+        /  \    /  \
+       20  40  60  80</pre><h3>Search operation</h3><ol><li>Start at the root.</li><li>If the key matches, report success.</li><li>If the key is smaller, move left; if larger, move right.</li><li>Continue until found or NULL is reached.</li></ol><h3>Insertion</h3><p>Follow the same comparisons as search. Insert the new key at the first NULL child position. Example: inserting 65 follows 50 → 70 → 60, then becomes the right child of 60.</p><h3>Deletion: three cases</h3><ol><li><b>Leaf node:</b> remove it directly.</li><li><b>One child:</b> connect the parent directly to the node's child.</li><li><b>Two children:</b> replace the node with its inorder successor (minimum in right subtree) or predecessor, then delete that replacement node from its original position.</li></ol><div class="scroll"><table><tr><th>Operation</th><th>Average (balanced)</th><th>Worst (skewed)</th></tr><tr><td>Search</td><td>O(log n)</td><td>O(n)</td></tr><tr><td>Insert</td><td>O(log n)</td><td>O(n)</td></tr><tr><td>Delete</td><td>O(log n)</td><td>O(n)</td></tr></table></div><p>BST performance depends on tree height. An unbalanced BST can behave like a linked list.</p></section>
+<section><div class="tag">4.7 · Application of trees</div><h2>Expression tree evaluation</h2><p>An expression tree is a binary tree in which internal nodes contain operators and leaves contain operands. For the expression <code>(A + B) * (C - D)</code>:</p><pre>             *
+           /   \
+          +     -
+         / \   / \
+        A   B C   D</pre><ul><li>Preorder gives prefix: <code>* + A B - C D</code>.</li><li>Inorder gives infix: <code>(A + B) * (C - D)</code> when parentheses are added to preserve grouping.</li><li>Postorder gives postfix: <code>A B + C D - *</code>.</li></ul><h3>Evaluation algorithm (postorder)</h3><ol><li>If the node is an operand, return its value.</li><li>Recursively evaluate the left subtree.</li><li>Recursively evaluate the right subtree.</li><li>Apply the operator at the current node to the two results and return it.</li></ol><div class="callout">Example: if A=2, B=3, C=9, D=4, then (2+3) × (9−4) = 5 × 5 = 25.</div></section>
+<section><div class="tag">4.8 · Case study</div><h2>Real-world applications of trees</h2><div class="scroll"><table><tr><th>Application</th><th>How trees help</th></tr><tr><td>File systems</td><td>Folders contain files and subfolders in a hierarchy.</td></tr><tr><td>Database indexes</td><td>B-trees and B+ trees support efficient search and range queries.</td></tr><tr><td>Autocomplete / dictionaries</td><td>Trie structures organize words by prefixes.</td></tr><tr><td>Expression processing</td><td>Compilers build expression trees to represent operations and precedence.</td></tr><tr><td>Decision support</td><td>Decision trees represent a sequence of choices and outcomes.</td></tr><tr><td>Organization charts</td><td>Reporting relationships form a hierarchy.</td></tr></table></div><p><b>Case study — file explorer:</b> The root directory is the tree root. Directories are internal nodes, files are leaves, and a depth-first traversal can list all files in a folder hierarchy. A path identifies a route from the root to a target node.</p></section>
+<section><div class="tag">Revision</div><h2>Module 4 practice questions</h2><ol><li>Define a tree. Explain root, leaf, degree, depth, height and subtree.</li><li>Differentiate full, complete and perfect binary trees.</li><li>Derive the maximum number of nodes in a binary tree of height h.</li><li>Explain array and linked representations with diagrams.</li><li>Demonstrate preorder, inorder and postorder traversals for a given tree.</li><li>What is a threaded binary tree? State its advantages.</li><li>Explain BST search, insertion and deletion with all three deletion cases.</li><li>Construct an expression tree for <code>(A+B)*(C-D)</code> and write its traversals.</li></ol><div class="quiz"><b>Self-check: Which traversal of a BST produces keys in sorted order?</b><label><input type="radio" name="q4" value="a"> Preorder</label><label><input type="radio" name="q4" value="b"> Inorder</label><label><input type="radio" name="q4" value="c"> Postorder</label><button onclick="check(this,'q4','b','Correct! Inorder visits left, root, right.')">Check answer</button><div class="feedback"></div></div></section>
+<script>function check(b,n,a,m){let x=document.querySelector('input[name='+n+']:checked'),f=b.parentElement.querySelector('.feedback');f.textContent=!x?'Select an option.':x.value===a?m:'Try again. Review the traversal rules.';f.style.color=x&&x.value===a?'#16834a':'#c44747'}</script></main><footer>BITM, Ballari · CSE (AI) · Prepared and maintained by Prof. Kiran Mudaraddi</footer></body></html>
