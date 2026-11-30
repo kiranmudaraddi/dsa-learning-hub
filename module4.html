@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 4: Trees and BST · DSA Learning Hub · Kiran Mudaraddi</title>
+<meta name="description" content="Module 4 notes for 1BCS305: trees, binary trees, traversals, threaded trees, BST and expression evaluation.">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#16212e;--mute:#566475;--line:#d9e0e8;--acc:#1f5fbf;--accbg:#e8f0fc;--code:#101a26;--codeink:#e6edf5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e141b;--card:#161e28;--ink:#e6edf5;--mute:#9aa8b8;--line:#2a3542;--acc:#6aa5ff;--accbg:#1b2a3a;--code:#0a1017}}
+:root[data-theme=dark]{--bg:#0e141b;--card:#161e28;--ink:#e6edf5;--mute:#9aa8b8;--line:#2a3542;--acc:#6aa5ff;--accbg:#1b2a3a;--code:#0a1017}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+header a{color:var(--ink);text-decoration:none;font-weight:600}header .sp{flex:1}
+header nav a{font-weight:400;color:var(--mute);margin-right:12px;font-size:14px}header nav a:hover,header nav a.cur{color:var(--acc)}
+button.t{background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:4px 10px;cursor:pointer;font-size:16px}
+.hero{max-width:900px;margin:0 auto;padding:44px 20px 10px}
+.hero p.k{color:var(--acc);font-weight:600;margin:0 0 6px}
+h1{font:700 clamp(30px,5vw,46px)/1.12 Georgia,"Times New Roman",serif;margin:0 0 12px}
+.hero p{color:var(--mute);max-width:62ch}
+.toc{max-width:900px;margin:18px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px}
+.toc a{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;font-size:14px;color:var(--ink);text-decoration:none}
+.toc a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:900px;margin:0 auto;padding:10px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:22px 0}
+h2{font:700 26px/1.2 Georgia,serif;margin:0 0 10px}h3{font-size:18px;margin:24px 0 6px}h4{font-size:15px;margin:16px 0 4px;color:var(--acc)}
+p,li{max-width:75ch}code{background:var(--accbg);padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:10px 0}pre code{background:none;padding:0}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--accbg)}
+.note{border-left:4px solid var(--acc);background:var(--accbg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:14px}.flow span{background:var(--accbg);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+svg{max-width:100%;height:auto;display:block;margin:10px auto}svg .n{fill:var(--accbg);stroke:var(--acc);stroke-width:1.6}svg text{fill:var(--ink);font:600 14px system-ui;text-anchor:middle;dominant-baseline:central}svg line,svg path.e{stroke:var(--mute);stroke-width:1.5;fill:none}svg .cap{font-weight:400;font-size:12px;fill:var(--mute)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px}.pn a{color:var(--acc);font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:24px 20px 40px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="index.html">DSA Learning Hub</a><nav><a href="index.html#module1">Module 1</a><a href="index.html#module2">Module 2</a><a href="module3.html">Module 3</a><a href="module4.html" class="cur">Module 4</a><a href="module5.html" class="">Module 5</a></nav><span class="sp"></span><button class="t" id="tg" aria-label="Toggle theme">☾</button></header>
+<div class="hero"><p class="k">Module 4 · 9 hours</p><h1>Trees and Binary Search Trees</h1><p>Terminology, binary tree properties and representations, traversals, threaded trees, BST operations and expression evaluation, with C code and worked examples.</p></div>
+<div class="toc"><a href="#t1">Terminology</a><a href="#t2">Binary trees</a><a href="#t3">Properties</a><a href="#t4">Representation</a><a href="#t5">Traversals</a><a href="#t6">Threaded trees</a><a href="#t7">BST</a><a href="#t8">Expression trees</a><a href="#t9">Case study</a><a href="#t10">Revision</a></div>
+<main>
+<section id="t1"><h2>1. Tree terminology</h2>
+<p>A <b>tree</b> is a non-linear, hierarchical structure of nodes connected by edges, with one special node called the root. Every other node has exactly one parent.</p>
+<div class="tw"><table><tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Root</td><td>Topmost node; it has no parent</td></tr><tr><td>Parent / child</td><td>Node directly above / below another node</td></tr>
+<tr><td>Siblings</td><td>Nodes with the same parent</td></tr><tr><td>Leaf (external node)</td><td>Node with no children</td></tr>
+<tr><td>Internal node</td><td>Node with at least one child</td></tr><tr><td>Degree of a node</td><td>Number of children; degree of a tree is the maximum node degree</td></tr>
+<tr><td>Level</td><td>Distance from the root plus one (root is at level 1 in these notes)</td></tr>
+<tr><td>Height / depth</td><td>Number of edges on the longest root-to-leaf path (state which convention your exam uses)</td></tr>
+<tr><td>Ancestor / descendant</td><td>Any node on the path from the root to a node / any node below it</td></tr>
+<tr><td>Subtree</td><td>A node together with all its descendants</td></tr><tr><td>Forest</td><td>Collection of disjoint trees</td></tr></table></div></section>
+
+<section id="t2"><h2>2. Binary trees</h2>
+<p>A <b>binary tree</b> is a tree in which every node has at most two children, called the left child and right child.</p>
+<svg viewBox="0 0 360 190" role="img" aria-label="Binary tree with root A"><line x1="180" y1="30" x2="100" y2="85"/><line x1="180" y1="30" x2="260" y2="85"/><line x1="100" y1="85" x2="60" y2="145"/><line x1="100" y1="85" x2="140" y2="145"/><line x1="260" y1="85" x2="300" y2="145"/>
+<g><circle class="n" cx="180" cy="30" r="18"/><text x="180" y="30">A</text><circle class="n" cx="100" cy="85" r="18"/><text x="100" y="85">B</text><circle class="n" cx="260" cy="85" r="18"/><text x="260" y="85">C</text><circle class="n" cx="60" cy="145" r="18"/><text x="60" y="145">D</text><circle class="n" cx="140" cy="145" r="18"/><text x="140" y="145">E</text><circle class="n" cx="300" cy="145" r="18"/><text x="300" y="145">F</text></g></svg>
+<div class="tw"><table><tr><th>Type</th><th>Description</th></tr>
+<tr><td>Strictly (full) binary tree</td><td>Every node has 0 or 2 children</td></tr>
+<tr><td>Complete binary tree</td><td>All levels full except possibly the last, which is filled left to right</td></tr>
+<tr><td>Perfect binary tree</td><td>All internal nodes have 2 children and all leaves are at the same level</td></tr>
+<tr><td>Skewed binary tree</td><td>Every node has only a left child (left skewed) or only a right child (right skewed)</td></tr></table></div></section>
+
+<section id="t3"><h2>3. Properties of binary trees</h2>
+<div class="tw"><table><tr><th>Property</th><th>Statement</th></tr>
+<tr><td>Max nodes at level <i>i</i></td><td>2<sup>i−1</sup>, for i ≥ 1</td></tr>
+<tr><td>Max nodes in height <i>h</i> (levels = h)</td><td>2<sup>h</sup> − 1</td></tr>
+<tr><td>Leaves and degree-2 nodes</td><td>n<sub>0</sub> = n<sub>2</sub> + 1</td></tr>
+<tr><td>Total nodes</td><td>n = n<sub>0</sub> + n<sub>1</sub> + n<sub>2</sub>; also n = edges + 1</td></tr>
+<tr><td>Min height with n nodes</td><td>⌈log<sub>2</sub>(n + 1)⌉ levels</td></tr></table></div>
+<p><b>Example:</b> a binary tree has 5 nodes of degree 2, so it has 5 + 1 = 6 leaf nodes.</p></section>
+
+<section id="t4"><h2>4. Representation of binary trees</h2>
+<h3>4.1 Array representation</h3>
+<p>For a node stored at index <code>i</code> (1-based): parent = ⌊i/2⌋, left child = 2i, right child = 2i + 1. With 0-based indexing, children are 2i + 1 and 2i + 2.</p>
+<div class="tw"><table><tr><th>Index</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>Node (tree above)</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>—</td><td>F</td></tr></table></div>
+<p>Efficient for complete trees; wasteful for skewed trees because unused slots stay empty.</p>
+<h3>4.2 Linked representation</h3>
+<pre><code>struct node {
+    int data;
+    struct node *left, *right;
+};
+typedef struct node *NODE;
+
+NODE getnode(int x) {
+    NODE p = (NODE)malloc(sizeof(struct node));
+    p-&gt;data = x;  p-&gt;left = p-&gt;right = NULL;
+    return p;
+}</code></pre>
+<p>Dynamic, no wasted space for missing nodes, but each node stores two pointers. A tree with n nodes has n + 1 null pointers.</p></section>
+
+<section id="t5"><h2>5. Binary tree traversals</h2>
+<p>Traversal visits every node exactly once. For the tree in section 2:</p>
+<div class="tw"><table><tr><th>Traversal</th><th>Order</th><th>Result</th></tr>
+<tr><td>Inorder</td><td>Left, Root, Right</td><td>D B E A C F</td></tr>
+<tr><td>Preorder</td><td>Root, Left, Right</td><td>A B D E C F</td></tr>
+<tr><td>Postorder</td><td>Left, Right, Root</td><td>D E B F C A</td></tr></table></div>
+<pre><code>void inorder(NODE root) {
+    if (root != NULL) {
+        inorder(root-&gt;left);
+        printf("%d ", root-&gt;data);
+        inorder(root-&gt;right);
+    }
+}
+void preorder(NODE root) {
+    if (root != NULL) {
+        printf("%d ", root-&gt;data);
+        preorder(root-&gt;left);
+        preorder(root-&gt;right);
+    }
+}
+void postorder(NODE root) {
+    if (root != NULL) {
+        postorder(root-&gt;left);
+        postorder(root-&gt;right);
+        printf("%d ", root-&gt;data);
+    }
+}</code></pre>
+<div class="note"><b>Reconstruction:</b> a tree can be rebuilt from inorder plus preorder, or inorder plus postorder. Preorder alone, or postorder alone, is not enough. Time complexity of each traversal is O(n); recursion stack space is O(h).</div></section>
+
+<section id="t6"><h2>6. Threaded binary trees</h2>
+<p>In a linked binary tree, many pointers are NULL. A <b>threaded binary tree</b> replaces NULL pointers with <i>threads</i> to the inorder predecessor or successor, so inorder traversal needs no recursion or stack.</p>
+<ul><li><b>Right thread:</b> a NULL right pointer points to the inorder successor.</li><li><b>Left thread:</b> a NULL left pointer points to the inorder predecessor.</li><li>Each node carries two flags (<code>lthread</code>, <code>rthread</code>) to tell a real child from a thread.</li><li><b>Single-threaded:</b> only right (or left) threads. <b>Double-threaded:</b> both. A header node is often used so the leftmost and rightmost threads do not dangle.</li></ul>
+<pre><code>struct tnode {
+    int data;
+    struct tnode *left, *right;
+    int lthread, rthread;   /* 1 = thread, 0 = child */
+};</code></pre>
+<p><b>Advantages:</b> faster inorder traversal, no stack, easy to find successor and predecessor. <b>Disadvantages:</b> extra flag bits, and insertion and deletion are more complex.</p></section>
+
+<section id="t7"><h2>7. Binary search trees (BST)</h2>
+<p>A BST is a binary tree in which, for every node, all keys in the left subtree are smaller and all keys in the right subtree are larger (duplicates are usually disallowed). <b>Inorder traversal of a BST gives keys in sorted order.</b></p>
+<p><b>Example:</b> insert 50, 30, 70, 20, 40, 60, 80. Inorder: 20 30 40 50 60 70 80.</p>
+<svg viewBox="0 0 360 190" role="img" aria-label="Binary search tree"><line x1="180" y1="30" x2="100" y2="85"/><line x1="180" y1="30" x2="260" y2="85"/><line x1="100" y1="85" x2="60" y2="145"/><line x1="100" y1="85" x2="140" y2="145"/><line x1="260" y1="85" x2="220" y2="145"/><line x1="260" y1="85" x2="300" y2="145"/>
+<g><circle class="n" cx="180" cy="30" r="18"/><text x="180" y="30">50</text><circle class="n" cx="100" cy="85" r="18"/><text x="100" y="85">30</text><circle class="n" cx="260" cy="85" r="18"/><text x="260" y="85">70</text><circle class="n" cx="60" cy="145" r="18"/><text x="60" y="145">20</text><circle class="n" cx="140" cy="145" r="18"/><text x="140" y="145">40</text><circle class="n" cx="220" cy="145" r="18"/><text x="220" y="145">60</text><circle class="n" cx="300" cy="145" r="18"/><text x="300" y="145">80</text></g></svg>
+<h3>7.1 Search and insert</h3>
+<pre><code>NODE search(NODE root, int key) {
+    while (root != NULL &amp;&amp; root-&gt;data != key)
+        root = (key &lt; root-&gt;data) ? root-&gt;left : root-&gt;right;
+    return root;                       /* NULL if not found */
+}
+NODE insert(NODE root, int key) {
+    if (root == NULL) return getnode(key);
+    if (key &lt; root-&gt;data)      root-&gt;left  = insert(root-&gt;left, key);
+    else if (key &gt; root-&gt;data) root-&gt;right = insert(root-&gt;right, key);
+    return root;                       /* duplicates ignored */
+}</code></pre>
+<h3>7.2 Deletion: three cases</h3>
+<div class="tw"><table><tr><th>Case</th><th>Action</th></tr><tr><td>Leaf node</td><td>Remove it; set the parent's pointer to NULL</td></tr><tr><td>One child</td><td>Replace the node by its child</td></tr><tr><td>Two children</td><td>Copy the inorder successor (smallest key of the right subtree) into the node, then delete that successor</td></tr></table></div>
+<pre><code>NODE minnode(NODE t) { while (t-&gt;left) t = t-&gt;left; return t; }
+NODE delete(NODE root, int key) {
+    NODE t;
+    if (root == NULL) return NULL;
+    if (key &lt; root-&gt;data)      root-&gt;left  = delete(root-&gt;left, key);
+    else if (key &gt; root-&gt;data) root-&gt;right = delete(root-&gt;right, key);
+    else {
+        if (root-&gt;left == NULL)  { t = root-&gt;right; free(root); return t; }
+        if (root-&gt;right == NULL) { t = root-&gt;left;  free(root); return t; }
+        t = minnode(root-&gt;right);
+        root-&gt;data  = t-&gt;data;
+        root-&gt;right = delete(root-&gt;right, t-&gt;data);
+    }
+    return root;
+}</code></pre>
+<p><b>Complexity:</b> search, insert and delete take O(h): O(log n) for a balanced tree, O(n) for a skewed one (for example, inserting 10, 20, 30, 40 in sorted order).</p></section>
+
+<section id="t8"><h2>8. Application: evaluation of expressions</h2>
+<p>An <b>expression tree</b> has operands at the leaves and operators at internal nodes. Inorder gives the infix form, preorder gives prefix, and postorder gives postfix.</p>
+<svg viewBox="0 0 360 190" role="img" aria-label="Expression tree for (A+B)*(C-D)"><line x1="180" y1="30" x2="100" y2="85"/><line x1="180" y1="30" x2="260" y2="85"/><line x1="100" y1="85" x2="60" y2="145"/><line x1="100" y1="85" x2="140" y2="145"/><line x1="260" y1="85" x2="220" y2="145"/><line x1="260" y1="85" x2="300" y2="145"/>
+<g><circle class="n" cx="180" cy="30" r="18"/><text x="180" y="30">*</text><circle class="n" cx="100" cy="85" r="18"/><text x="100" y="85">+</text><circle class="n" cx="260" cy="85" r="18"/><text x="260" y="85">−</text><circle class="n" cx="60" cy="145" r="18"/><text x="60" y="145">A</text><circle class="n" cx="140" cy="145" r="18"/><text x="140" y="145">B</text><circle class="n" cx="220" cy="145" r="18"/><text x="220" y="145">C</text><circle class="n" cx="300" cy="145" r="18"/><text x="300" y="145">D</text></g></svg>
+<p>Postfix: <code>AB+CD−*</code> · Prefix: <code>*+AB−CD</code> · Infix: <code>(A+B)*(C−D)</code>.</p>
+<h4>Build the tree from postfix</h4>
+<ol><li>Scan the postfix expression left to right.</li><li>Operand: create a node and push its pointer on a stack.</li><li>Operator: pop two pointers (first is the right child, second is the left child), make a new operator node, push it.</li><li>The last pointer on the stack is the root.</li></ol>
+<h4>Evaluate</h4>
+<pre><code>int eval(NODE t) {
+    int a, b;
+    if (t-&gt;left == NULL &amp;&amp; t-&gt;right == NULL)
+        return t-&gt;data - '0';          /* single-digit operand */
+    a = eval(t-&gt;left);  b = eval(t-&gt;right);
+    switch (t-&gt;data) {
+        case '+': return a + b;   case '-': return a - b;
+        case '*': return a * b;   case '/': return a / b;
+    }
+    return 0;
+}</code></pre>
+<p><b>Example:</b> postfix <code>23*54*+</code> gives (2 × 3) + (5 × 4) = 26. This is a postorder evaluation: children first, then the operator.</p></section>
+
+<section id="t9"><h2>9. Case study: real-world applications</h2>
+<div class="tw"><table><tr><th>Structure</th><th>Where it is used</th></tr>
+<tr><td>General trees</td><td>File system folders, HTML DOM, organization charts</td></tr>
+<tr><td>Binary search tree</td><td>Ordered lookup, dictionaries, in-memory indexes (balanced variants such as AVL and red-black trees in libraries)</td></tr>
+<tr><td>Expression tree</td><td>Compilers and calculators: parsing and evaluating expressions</td></tr>
+<tr><td>Binary tree with codes</td><td>Huffman coding for compression</td></tr>
+<tr><td>Threaded tree</td><td>Stackless inorder traversal in memory-limited systems</td></tr></table></div>
+<div class="note"><b>Case:</b> a student directory keyed by roll number. A sorted array searches fast but inserts in O(n). A BST inserts and searches in O(log n) on average, and an inorder traversal prints the list in roll-number order. Sorted input degrades the BST to O(n), which motivates balanced trees.</div></section>
+
+<section id="t10"><h2>10. Quick revision and practice</h2>
+<ul><li>Leaves = degree-2 nodes + 1. Max nodes at level i = 2<sup>i−1</sup>.</li><li>Array indices: children 2i and 2i+1 (1-based).</li><li>Inorder of a BST is sorted. BST delete has three cases.</li><li>Threads replace NULL pointers and remove the need for a stack in inorder traversal.</li></ul>
+<h3>Short answer (2 marks)</h3><ol><li>Define a binary tree, a complete binary tree and a strictly binary tree.</li><li>State and prove n<sub>0</sub> = n<sub>2</sub> + 1.</li><li>What is a threaded binary tree? State one advantage.</li><li>Why does inserting sorted keys make a BST inefficient?</li></ol>
+<h3>Long answer (5–10 marks)</h3><ol><li>Explain array and linked representations of a binary tree with examples.</li><li>Write recursive C functions for inorder, preorder and postorder traversals and trace them on a 7-node tree.</li><li>Construct a BST from 45, 25, 65, 15, 35, 55, 75, 30. Delete 25 and show the result.</li><li>Convert <code>(A+B)*C−D/E</code> to an expression tree and give all three traversals.</li></ol>
+<details><summary>Answer check: Q3 (BST delete)</summary><p>Inorder before: 15 25 30 35 45 55 65 75. Node 25 has two children (15 and 35). Its inorder successor is 30, so 30 replaces 25 and the old 30 leaf is removed. Inorder after: 15 30 35 45 55 65 75.</p></details>
+<details><summary>Answer check: Q4 (traversals)</summary><p>Postfix <code>AB+C*DE/−</code> · Prefix <code>−*+ABC/DE</code> · Infix <code>(A+B)*C−D/E</code>.</p></details>
+<div class="pn"><a href="module3.html">‹ Module 3: Pointers and linked lists</a><a href="module5.html">Module 5: Graphs and hashing ›</a></div></section>
+</main>
+<footer>Data Structures and Applications · 1BCS305 · III Semester CSE (AI) · BITM, Ballari<br>Prepared and maintained by Prof. Kiran Mudaraddi</footer>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('tg');
+try{var s=localStorage.getItem('dsa-theme');if(s)r.setAttribute('data-theme',s)}catch(e){}
+b.onclick=function(){var d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);var n=d?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('dsa-theme',n)}catch(e){}}})();
+</script>
+</body></html>
