@@ -45,6 +45,60 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 <main>
 <section id="t1"><h2>1. Tree terminology</h2>
 <p>A <b>tree</b> is a non-linear, hierarchical structure of nodes connected by edges, with one special node called the root. Every other node has exactly one parent.</p>
+<h3>Visual guide: identify every part of a tree</h3>
+<p>Study the labelled diagram first. The same tree is used in the examples below, so you can connect each definition to an actual node.</p>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:var(--bg)">
+<svg viewBox="0 0 680 330" role="img" aria-label="A labelled general tree showing root A, children B and C, siblings D and E, leaf nodes, internal nodes, levels, edges and a subtree">
+<g stroke="var(--mute)" stroke-width="2" fill="none">
+<path d="M340 48 L190 112 M340 48 L490 112 M190 112 L105 184 M190 112 L275 184 M490 112 L430 184 M490 112 L575 184 M105 184 L65 256 M105 184 L145 256"/>
+</g>
+<g fill="var(--accbg)" stroke="var(--acc)" stroke-width="2">
+<circle cx="340" cy="48" r="23"/><circle cx="190" cy="112" r="23"/><circle cx="490" cy="112" r="23"/>
+<circle cx="105" cy="184" r="23"/><circle cx="275" cy="184" r="23"/><circle cx="430" cy="184" r="23"/><circle cx="575" cy="184" r="23"/>
+<circle cx="65" cy="256" r="23"/><circle cx="145" cy="256" r="23"/>
+</g>
+<g fill="var(--ink)" font-size="16" font-weight="700" text-anchor="middle">
+<text x="340" y="53">A</text><text x="190" y="117">B</text><text x="490" y="117">C</text><text x="105" y="189">D</text><text x="275" y="189">E</text><text x="430" y="189">F</text><text x="575" y="189">G</text><text x="65" y="261">H</text><text x="145" y="261">I</text>
+</g>
+<g fill="var(--acc)" font-size="13" font-weight="600">
+<text x="365" y="24">Root</text><text x="112" y="94">Parent B</text><text x="220" y="155">Sibling E</text>
+<text x="20" y="292">Leaf H</text><text x="158" y="292">Leaf I</text><text x="500" y="245">Leaf G</text>
+<text x="300" y="310">Levels: 1 → 2 → 3 → 4</text>
+<text x="8" y="150">Edge</text><path d="M38 153 L85 175" stroke="var(--acc)" fill="none"/>
+<text x="515" y="72">Subtree rooted at C</text><path d="M555 78 L500 100" stroke="var(--acc)" fill="none"/>
+</g>
+<g fill="var(--mute)" font-size="12"><text x="12" y="18">Level 1</text><text x="12" y="78">Level 2</text><text x="12" y="150">Level 3</text><text x="12" y="226">Level 4</text></g>
+</svg>
+<div class="note"><b>Read the diagram:</b> A is the root; B and C are children of A; B and C are siblings; D and E are children of B; H and I are children of D. H, I, E, F and G are leaves. A, B, C and D are internal nodes.</div>
+</div>
+<h3>More terminology made visual</h3>
+<div class="tw"><table><tr><th>Term</th><th>How to identify it in the diagram</th><th>Example</th></tr>
+<tr><td>Node / vertex</td><td>Each circle containing a value</td><td>A, B, C, ...</td></tr>
+<tr><td>Edge / branch</td><td>A line joining a parent and child</td><td>A–B</td></tr>
+<tr><td>Path</td><td>A sequence of connected nodes</td><td>A → B → D → H</td></tr>
+<tr><td>Parent / child</td><td>Directly connected upper / lower node</td><td>B is parent of D; D is child of B</td></tr>
+<tr><td>Siblings</td><td>Nodes that share the same parent</td><td>B and C; D and E</td></tr>
+<tr><td>Ancestor / descendant</td><td>Any node above / below another node along a path</td><td>A and B are ancestors of H; H is a descendant of A</td></tr>
+<tr><td>Leaf (terminal / external node)</td><td>A node with zero children</td><td>H, I, E, F, G</td></tr>
+<tr><td>Internal (non-leaf) node</td><td>A node with at least one child</td><td>A, B, C, D</td></tr>
+<tr><td>Degree of a node</td><td>Number of its immediate children</td><td>Degree(B) = 2; Degree(D) = 2; Degree(E) = 0</td></tr>
+<tr><td>Degree of a tree</td><td>Maximum degree among all its nodes</td><td>2 in this example</td></tr>
+<tr><td>Level</td><td>Position counted from root; here root is level 1</td><td>A: 1, B/C: 2, D/E/F/G: 3, H/I: 4</td></tr>
+<tr><td>Depth of a node</td><td>Number of edges from root to that node</td><td>Depth(A) = 0; Depth(H) = 3</td></tr>
+<tr><td>Height of a node</td><td>Number of edges on its longest downward path to a leaf</td><td>Height(D) = 1; Height(A) = 3</td></tr>
+<tr><td>Height of a tree</td><td>Height of the root; maximum root-to-leaf edge count</td><td>3 edges (4 levels)</td></tr>
+<tr><td>Subtree</td><td>A node and all nodes below it</td><td>Subtree rooted at C contains C, F and G</td></tr>
+<tr><td>Forest</td><td>A collection of separate, disjoint trees</td><td>Removing root A creates two trees: one rooted at B and one at C</td></tr>
+</table></div>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:var(--bg)">
+<b>Forest example — remove the root A and its connecting edges</b>
+<svg viewBox="0 0 440 150" role="img" aria-label="A forest containing two separate trees rooted at B and C">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M105 30 L55 90 M105 30 L155 90 M335 30 L285 90 M335 30 L385 90"/></g>
+<g fill="var(--accbg)" stroke="var(--acc)" stroke-width="2"><circle cx="105" cy="30" r="20"/><circle cx="55" cy="90" r="20"/><circle cx="155" cy="90" r="20"/><circle cx="335" cy="30" r="20"/><circle cx="285" cy="90" r="20"/><circle cx="385" cy="90" r="20"/></g>
+<g fill="var(--ink)" text-anchor="middle" font-size="15" font-weight="700"><text x="105" y="35">B</text><text x="55" y="95">D</text><text x="155" y="95">E</text><text x="335" y="35">C</text><text x="285" y="95">F</text><text x="385" y="95">G</text></g>
+<g fill="var(--acc)" text-anchor="middle" font-size="13"><text x="105" y="135">Tree 1</text><text x="335" y="135">Tree 2</text></g></svg>
+</div>
+<div class="note"><b>Important exam distinction:</b> Level is often defined as depth + 1 when the root is at level 1. Depth counts edges from the root (root depth = 0). Height counts the longest downward path in edges. Some textbooks count height in nodes/levels instead, so state the convention before solving.</div>
 <div class="tw"><table><tr><th>Term</th><th>Meaning</th></tr>
 <tr><td>Root</td><td>Topmost node; it has no parent</td></tr><tr><td>Parent / child</td><td>Node directly above / below another node</td></tr>
 <tr><td>Siblings</td><td>Nodes with the same parent</td></tr><tr><td>Leaf (external node)</td><td>Node with no children</td></tr>
