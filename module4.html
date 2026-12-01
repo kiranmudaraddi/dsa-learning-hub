@@ -197,33 +197,114 @@ NODE getnode(int x) {
 <p>Dynamic, no wasted space for missing nodes, but each node stores two pointers. A tree with n nodes has n + 1 null pointers.</p></section>
 
 <section id="t5"><h2>5. Binary tree traversals</h2>
-<p>Traversal visits every node exactly once. For the tree in section 2:</p>
-<div class="tw"><table><tr><th>Traversal</th><th>Order</th><th>Result</th></tr>
-<tr><td>Inorder</td><td>Left, Root, Right</td><td>D B E A C F</td></tr>
-<tr><td>Preorder</td><td>Root, Left, Right</td><td>A B D E C F</td></tr>
-<tr><td>Postorder</td><td>Left, Right, Root</td><td>D E B F C A</td></tr></table></div>
+<p><b>Traversal</b> means visiting every node of a tree exactly once in a specific order. We will use the same example tree for all three methods.</p>
+<h3>Example tree</h3>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:var(--bg)">
+<svg viewBox="0 0 440 210" role="img" aria-label="Example binary tree: A is root, B and C are children, D and E are children of B, and F is right child of C">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M220 30 L120 95 M220 30 L320 95 M120 95 L65 165 M120 95 L175 165 M320 95 L375 165"/></g>
+<g class="trav-node" data-node="A"><circle class="n" cx="220" cy="30" r="20"/><text x="220" y="30">A</text></g>
+<g class="trav-node" data-node="B"><circle class="n" cx="120" cy="95" r="20"/><text x="120" y="95">B</text></g>
+<g class="trav-node" data-node="C"><circle class="n" cx="320" cy="95" r="20"/><text x="320" y="95">C</text></g>
+<g class="trav-node" data-node="D"><circle class="n" cx="65" cy="165" r="20"/><text x="65" y="165">D</text></g>
+<g class="trav-node" data-node="E"><circle class="n" cx="175" cy="165" r="20"/><text x="175" y="165">E</text></g>
+<g class="trav-node" data-node="F"><circle class="n" cx="375" cy="165" r="20"/><text x="375" y="165">F</text></g>
+</svg>
+<div class="note"><b>Remember:</b> A is the root. B is the left child and C is the right child. D and E belong to B. F is the right child of C.</div>
+</div>
+<h3>Understand the three traversal rules</h3>
+<div class="tw"><table><tr><th>Traversal</th><th>Rule</th><th>Visit sequence</th></tr>
+<tr><td>Inorder</td><td>Left → Root → Right</td><td>D, B, E, A, C, F</td></tr>
+<tr><td>Preorder</td><td>Root → Left → Right</td><td>A, B, D, E, C, F</td></tr>
+<tr><td>Postorder</td><td>Left → Right → Root</td><td>D, E, B, F, C, A</td></tr></table></div>
+<h3>Animated traversal — watch nodes being visited</h3>
+<p>Select a traversal, then press <b>Play</b> to watch the highlighted node move in the correct visiting order. Use <b>Next</b> to move one step at a time.</p>
+<div id="traversal-demo" style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);margin:12px 0">
+<style>
+#traversal-demo .trav-node circle{fill:var(--accbg);stroke:var(--acc);stroke-width:2;transition:fill .25s,stroke-width .25s}
+#traversal-demo .trav-node text{fill:var(--ink);font-weight:700}
+#traversal-demo .trav-node.visited circle{fill:#b7e4c7;stroke:#16834a;stroke-width:3}
+#traversal-demo .trav-node.current circle{fill:#ffd166;stroke:#b77900;stroke-width:4}
+#traversal-demo button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+#traversal-demo button.primary{background:var(--acc);color:white;border-color:var(--acc)}
+#traversal-demo button:disabled{opacity:.45;cursor:not-allowed}
+#traversal-demo .trav-status{font-weight:650;margin:8px 0;color:var(--acc)}
+#traversal-demo .trav-output{min-height:38px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;background:var(--card);font-size:18px;letter-spacing:2px;word-break:break-word}
+#traversal-demo .trav-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#traversal-demo select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+</style>
+<div class="trav-controls">
+<label for="trav-kind"><b>Choose:</b></label>
+<select id="trav-kind"><option value="inorder">Inorder (LNR)</option><option value="preorder">Preorder (NLR)</option><option value="postorder">Postorder (LRN)</option></select>
+<button class="primary" id="trav-play" type="button">▶ Play</button>
+<button id="trav-next" type="button">Next step</button>
+<button id="trav-reset" type="button">↺ Reset</button>
+</div>
+<div class="trav-status" id="trav-status" aria-live="polite">Ready — choose Play or Next step.</div>
+<svg id="trav-animated-tree" viewBox="0 0 440 210" role="img" aria-label="Animated tree traversal; current node will be highlighted">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M220 30 L120 95 M220 30 L320 95 M120 95 L65 165 M120 95 L175 165 M320 95 L375 165"/></g>
+<g class="trav-node" data-node="A"><circle class="n" cx="220" cy="30" r="20"/><text x="220" y="30">A</text></g><g class="trav-node" data-node="B"><circle class="n" cx="120" cy="95" r="20"/><text x="120" y="95">B</text></g><g class="trav-node" data-node="C"><circle class="n" cx="320" cy="95" r="20"/><text x="320" y="95">C</text></g><g class="trav-node" data-node="D"><circle class="n" cx="65" cy="165" r="20"/><text x="65" y="165">D</text></g><g class="trav-node" data-node="E"><circle class="n" cx="175" cy="165" r="20"/><text x="175" y="165">E</text></g><g class="trav-node" data-node="F"><circle class="n" cx="375" cy="165" r="20"/><text x="375" y="165">F</text></g>
+</svg>
+<div><b>Visited nodes so far:</b><div class="trav-output" id="trav-output" aria-live="polite">—</div></div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px"><span>🟡 Current node</span><span>🟢 Already visited</span><span>Blue = Not visited yet</span></div>
+</div>
+<h3>Step-by-step worked example</h3>
+<details><summary>Inorder — Left, Root, Right</summary><ol><li>Start at A and move to its left subtree B.</li><li>Move left to D. D has no left child, so visit D.</li><li>Return to B and visit B.</li><li>Visit B's right child E.</li><li>Return to A and visit A.</li><li>Move to right subtree C. Visit C before its right child F.</li><li>Visit F. Result: <b>D B E A C F</b>.</li></ol></details>
+<details><summary>Preorder — Root, Left, Right</summary><ol><li>Visit root A first.</li><li>Traverse the left subtree: visit B, then D, then E.</li><li>Traverse the right subtree: visit C, then F.</li><li>Result: <b>A B D E C F</b>.</li></ol></details>
+<details><summary>Postorder — Left, Right, Root</summary><ol><li>Complete the left subtree first: visit D, then E, then B.</li><li>Complete the right subtree: visit F, then C.</li><li>Visit root A last.</li><li>Result: <b>D E B F C A</b>.</li></ol></details>
+<h3>Recursive C functions</h3>
 <pre><code>void inorder(NODE root) {
     if (root != NULL) {
-        inorder(root-&gt;left);
-        printf("%d ", root-&gt;data);
-        inorder(root-&gt;right);
+        inorder(root-&gt;left);       // Left
+        printf("%d ", root-&gt;data); // Root
+        inorder(root-&gt;right);      // Right
     }
 }
+
 void preorder(NODE root) {
     if (root != NULL) {
-        printf("%d ", root-&gt;data);
-        preorder(root-&gt;left);
-        preorder(root-&gt;right);
+        printf("%d ", root-&gt;data); // Root
+        preorder(root-&gt;left);     // Left
+        preorder(root-&gt;right);    // Right
     }
 }
+
 void postorder(NODE root) {
     if (root != NULL) {
-        postorder(root-&gt;left);
-        postorder(root-&gt;right);
-        printf("%d ", root-&gt;data);
+        postorder(root-&gt;left);    // Left
+        postorder(root-&gt;right);   // Right
+        printf("%d ", root-&gt;data);// Root
     }
 }</code></pre>
-<div class="note"><b>Reconstruction:</b> a tree can be rebuilt from inorder plus preorder, or inorder plus postorder. Preorder alone, or postorder alone, is not enough. Time complexity of each traversal is O(n); recursion stack space is O(h).</div></section>
+<div class="note"><b>Complexity:</b> Each traversal visits n nodes, so time complexity is O(n). Recursive auxiliary stack space is O(h), where h is the height of the tree. A skewed tree can require O(n) stack space.</div>
+<script>
+(function(){
+ const box=document.getElementById('traversal-demo');
+ if(!box || box.dataset.ready) return;
+ box.dataset.ready='1';
+ const orders={inorder:['D','B','E','A','C','F'],preorder:['A','B','D','E','C','F'],postorder:['D','E','B','F','C','A']};
+ const names={inorder:'Inorder: Left → Root → Right',preorder:'Preorder: Root → Left → Right',postorder:'Postorder: Left → Right → Root'};
+ const kind=box.querySelector('#trav-kind'),play=box.querySelector('#trav-play'),next=box.querySelector('#trav-next'),reset=box.querySelector('#trav-reset'),status=box.querySelector('#trav-status'),output=box.querySelector('#trav-output');
+ let index=0,timer=null;
+ function stop(){if(timer!==null){clearInterval(timer);timer=null;}play.textContent='▶ Play';}
+ function paint(){
+   const seq=orders[kind.value],nodes=box.querySelectorAll('#trav-animated-tree .trav-node');
+   nodes.forEach(n=>{n.classList.remove('current','visited');const name=n.getAttribute('data-node');const pos=seq.indexOf(name);if(pos<index)n.classList.add('visited');if(pos===index && index<seq.length)n.classList.add('current');});
+   output.textContent=index?seq.slice(0,index).join('  '):'—';
+   if(index===0)status.textContent=names[kind.value]+' — ready to start.';
+   else if(index<seq.length)status.textContent='Step '+index+' of '+seq.length+': visit node '+seq[index-1]+'. Next: '+seq[index]+'.';
+   else status.textContent='Completed! '+names[kind.value]+' → '+seq.join(' ');
+   next.disabled=index>=seq.length;
+ }
+ function step(){if(index<orders[kind.value].length){index++;paint();}if(index>=orders[kind.value].length)stop();}
+ function resetAll(){stop();index=0;paint();}
+ play.addEventListener('click',()=>{if(timer!==null){stop();return;}if(index>=orders[kind.value].length)index=0;paint();play.textContent='Ⅱ Pause';timer=setInterval(step,900);});
+ next.addEventListener('click',()=>{stop();step();});
+ reset.addEventListener('click',resetAll);
+ kind.addEventListener('change',resetAll);
+ paint();
+})();
+</script>
+</section>
 
 <section id="t6"><h2>6. Threaded binary trees</h2>
 <p>In a linked binary tree, many pointers are NULL. A <b>threaded binary tree</b> replaces NULL pointers with <i>threads</i> to the inorder predecessor or successor, so inorder traversal needs no recursion or stack.</p>
