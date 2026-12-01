@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Tree Traversal Animation</title>
+<style>
+  .bt-viz{
+    --bg:#f3f6f8; --panel:#ffffff; --ink:#14232e; --muted:#5b6b76; --line:#c9d4db;
+    --accent:#1f6f78; --accent-ink:#ffffff; --current:#f2a900; --current-ink:#14232e;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink); background:var(--bg); max-width:980px; margin:0 auto; padding:20px;
+    border-radius:12px; line-height:1.5; box-sizing:border-box;
+  }
+  @media (prefers-color-scheme:dark){
+    .bt-viz{--bg:#10181d; --panel:#18232a; --ink:#e6eef2; --muted:#93a4af; --line:#2d3d47;
+      --accent:#4fb3bf; --accent-ink:#0b1418; --current:#ffc233; --current-ink:#10181d;}
+  }
+  .bt-viz *{box-sizing:border-box}
+  .bt-viz h2{margin:0 0 4px;font-size:1.5rem}
+  .bt-viz .bt-sub{margin:0 0 16px;color:var(--muted)}
+  .bt-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+  .bt-viz button,.bt-viz select,.bt-viz input[type=text]{
+    font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);
+    border-radius:8px;padding:7px 12px;cursor:pointer}
+  .bt-viz input[type=text]{cursor:text;flex:1;min-width:200px}
+  .bt-viz button:hover{border-color:var(--accent)}
+  .bt-viz button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .bt-viz button:focus-visible,.bt-viz select:focus-visible,.bt-viz input:focus-visible{outline:3px solid var(--current);outline-offset:2px}
+  .bt-viz label{color:var(--muted);font-size:.9rem}
+  .bt-stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+  .bt-stage svg{display:block;margin:0 auto;max-width:100%;height:auto}
+  .bt-edge{stroke:var(--line);stroke-width:2}
+  .bt-node circle{fill:var(--panel);stroke:var(--accent);stroke-width:2.5;transition:fill .3s,stroke .3s}
+  .bt-node text{fill:var(--ink);font-size:15px;font-weight:600;text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+  .bt-node.done circle{fill:var(--accent)}
+  .bt-node.done text{fill:var(--accent-ink)}
+  .bt-node.cur circle{fill:var(--current);stroke:var(--current)}
+  .bt-node.cur text{fill:var(--current-ink)}
+  .bt-msg{margin:12px 0;font-weight:600;min-height:1.6em}
+  .bt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.bt-grid{grid-template-columns:1fr}}
+  .bt-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .bt-box h3{margin:0 0 6px;font-size:.95rem;color:var(--muted);font-weight:600}
+  .bt-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+  .bt-chip{min-width:32px;text-align:center;padding:3px 9px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .bt-chip.alt{background:transparent;color:var(--ink);border:1.5px solid var(--accent)}
+  .bt-empty{color:var(--muted);font-style:italic}
+  .bt-viz pre{margin:0;font:.85rem/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
+  .bt-rule{margin:0 0 4px;font-weight:600}
+  .bt-note{margin:0;color:var(--muted);font-size:.92rem}
+  .bt-err{color:#c0392b;font-size:.9rem;min-height:1.2em;margin:0 0 8px}
+</style>
+</head>
+<body>
+
+<div class="bt-viz" id="btViz">
+  <h2>Binary tree traversal</h2>
+  <p class="bt-sub">Pick a tree and a traversal, then press Play or step through one move at a time.</p>
+
+  <div class="bt-row">
+    <label for="btEx">Example tree</label>
+    <select id="btEx"></select>
+  </div>
+  <div class="bt-row">
+    <input type="text" id="btCustom" aria-label="Custom tree, level order, comma separated" placeholder="Custom tree, level order: 8,3,10,1,6,null,14">
+    <button id="btLoad">Load tree</button>
+  </div>
+  <p class="bt-err" id="btErr" role="alert"></p>
+
+  <div class="bt-row" role="group" aria-label="Traversal type" id="btKinds"></div>
+
+  <div class="bt-stage"><svg id="btSvg" role="img" aria-label="Binary tree"></svg></div>
+  <p class="bt-msg" id="btMsg" aria-live="polite"></p>
+
+  <div class="bt-row">
+    <button id="btReset">Reset</button>
+    <button id="btPrev">Back</button>
+    <button id="btPlay">Play</button>
+    <button id="btNext">Next</button>
+    <label for="btSpeed" style="margin-left:8px">Speed</label>
+    <input type="range" id="btSpeed" min="300" max="1500" step="100" value="1000">
+  </div>
+
+  <div class="bt-grid">
+    <div class="bt-box"><h3>Visit order (output)</h3><div class="bt-chips" id="btOut"></div></div>
+    <div class="bt-box"><h3 id="btListTitle">Call stack</h3><div class="bt-chips" id="btList"></div></div>
+  </div>
+
+  <div class="bt-grid" style="margin-top:12px">
+    <div class="bt-box"><p class="bt-rule" id="btRule"></p><p class="bt-note" id="btUse"></p></div>
+    <div class="bt-box"><pre id="btCode"></pre></div>
+  </div>
+  <div class="bt-box" style="margin-top:12px"><h3>About this tree</h3><p class="bt-note" id="btAbout"></p></div>
+</div>
+
+<script>
+(function(){
+  var EXAMPLES=[
+    {name:"Binary search tree",arr:"50,30,70,20,40,60,80",
+     about:"A binary search tree. Inorder visits the values in sorted order: 20, 30, 40, 50, 60, 70, 80."},
+    {name:"Expression tree (a+b)*(c-d)",arr:"*,+,-,a,b,c,d",
+     about:"Leaves are operands and inner nodes are operators. Preorder gives prefix form, inorder gives infix (without brackets), and postorder gives postfix: a b + c d - *."},
+    {name:"Complete tree 1 to 10",arr:"1,2,3,4,5,6,7,8,9,10",
+     about:"A complete tree filled level by level. Level order simply reads 1 to 10 in order."},
+    {name:"Unbalanced tree with gaps",arr:"10,5,15,3,7,null,18",
+     about:"Node 15 has no left child. Watch how the stack returns early when a child is missing."},
+    {name:"Left-skewed tree",arr:"1,2,null,3,null,4",
+     about:"Every node has only a left child, so the tree behaves like a linked list. The call stack grows as deep as the tree."},
+    {name:"Single node",arr:"42",about:"The smallest tree. All four traversals visit just one node."}
+  ];
+  var KINDS={
+    pre:{label:"Preorder",rule:"Root, then Left, then Right",
+      use:"Used to copy a tree or write it in prefix form.",
+      code:"def preorder(n):\n    if n is None: return\n    visit(n)\n    preorder(n.left)\n    preorder(n.right)"},
+    ino:{label:"Inorder",rule:"Left, then Root, then Right",
+      use:"On a binary search tree this gives sorted order.",
+      code:"def inorder(n):\n    if n is None: return\n    inorder(n.left)\n    visit(n)\n    inorder(n.right)"},
+    post:{label:"Postorder",rule:"Left, then Right, then Root",
+      use:"Used to delete a tree or evaluate an expression tree.",
+      code:"def postorder(n):\n    if n is None: return\n    postorder(n.left)\n    postorder(n.right)\n    visit(n)"},
+    lvl:{label:"Level order",rule:"One level at a time, left to right",
+      use:"Breadth-first search. Uses a queue instead of recursion.",
+      code:"def level_order(root):\n    q = deque([root])\n    while q:\n        n = q.popleft()\n        visit(n)\n        if n.left:  q.append(n.left)\n        if n.right: q.append(n.right)"}
+  };
+  var $=function(id){return document.getElementById(id)};
+  var NS="http://www.w3.org/2000/svg";
+  var root=null,nodes=[],byId={},kind="pre",steps=[],idx=0,timer=null,aboutText="";
+
+  function build(arr){
+    var id=0;
+    function mk(v){var n={id:id++,v:v,l:null,r:null};return n}
+    if(!arr.length||arr[0]===null)return null;
+    var r=mk(arr[0]),q=[r],i=1;
+    while(q.length&&i<arr.length){
+      var n=q.shift(),v;
+      if(i<arr.length){v=arr[i++];if(v!==null){n.l=mk(v);q.push(n.l)}}
+      if(i<arr.length){v=arr[i++];if(v!==null){n.r=mk(v);q.push(n.r)}}
+    }
+    return r;
+  }
+  function parse(text){
+    return text.split(",").map(function(s){
+      s=s.trim();return(s===""||s==="null"||s==="#")?null:s;
+    });
+  }
+
+  function makeSteps(){
+    var out=[],list=[],s=[];
+    function snap(cur,msg){s.push({cur:cur?cur.id:null,out:out.slice(),list:list.map(function(n){return n.v}),msg:msg})}
+    snap(null,"Press Play or Next to start the "+KINDS[kind].label.toLowerCase()+" traversal.");
+    if(kind==="lvl"){
+      list=[root];snap(null,"Start with the root in the queue.");
+      while(list.length){
+        var n=list.shift();out.push(n.id);
+        var add=[];if(n.l){list.push(n.l);add.push(n.l.v)}if(n.r){list.push(n.r);add.push(n.r.v)}
+        snap(n,"Take "+n.v+" from the queue and visit it."+(add.length?" Add its children: "+add.join(", ")+".":" It has no children."));
+      }
+    }else{
+      (function rec(n,parent){
+        if(!n)return;
+        list.push(n);snap(n,"Call on "+n.v+".");
+        if(kind==="pre"){out.push(n.id);snap(n,"Visit "+n.v+" first (preorder).")}
+        if(n.l)rec(n.l,n);else snap(n,n.v+" has no left child.");
+        if(kind==="ino"){out.push(n.id);snap(n,"Left side done, so visit "+n.v+" (inorder).")}
+        if(n.r)rec(n.r,n);else snap(n,n.v+" has no right child.");
+        if(kind==="post"){out.push(n.id);snap(n,"Both sides done, so visit "+n.v+" last (postorder).")}
+        list.pop();
+        snap(parent||null,parent?"Return from "+n.v+" to "+parent.v+".":"Return from "+n.v+". Nothing left on the stack.");
+      })(root,null);
+    }
+    snap(null,"Done. Order: "+out.map(function(i){return byId[i].v}).join(", "));
+    return s;
+  }
+
+  function draw(){
+    var svg=$("btSvg");svg.innerHTML="";nodes=[];byId={};
+    if(!root)return;
+    var c=0,maxD=0;
+    (function pos(n,d){if(!n)return;pos(n.l,d+1);n.x=c++;n.y=d;if(d>maxD)maxD=d;nodes.push(n);byId[n.id]=n;pos(n.r,d+1)})(root,0);
+    var sx=54,sy=72,pad=32,w=(c-1)*sx+pad*2,h=maxD*sy+pad*2;
+    svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("width",Math.max(w,200));
+    function X(n){return pad+n.x*sx}function Y(n){return pad+n.y*sy}
+    nodes.forEach(function(n){[n.l,n.r].forEach(function(ch){
+      if(!ch)return;var l=document.createElementNS(NS,"line");
+      l.setAttribute("class","bt-edge");l.setAttribute("x1",X(n));l.setAttribute("y1",Y(n));
+      l.setAttribute("x2",X(ch));l.setAttribute("y2",Y(ch));svg.appendChild(l);
+    })});
+    nodes.forEach(function(n){
+      var g=document.createElementNS(NS,"g");g.setAttribute("class","bt-node");g.setAttribute("id","btn"+n.id);
+      var ci=document.createElementNS(NS,"circle");ci.setAttribute("cx",X(n));ci.setAttribute("cy",Y(n));ci.setAttribute("r",20);
+      var t=document.createElementNS(NS,"text");t.setAttribute("x",X(n));t.setAttribute("y",Y(n));t.textContent=n.v;
+      g.appendChild(ci);g.appendChild(t);svg.appendChild(g);
+    });
+  }
+
+  function chips(el,vals,alt,emptyText){
+    el.innerHTML="";
+    if(!vals.length){var e=document.createElement("span");e.className="bt-empty";e.textContent=emptyText;el.appendChild(e);return}
+    vals.forEach(function(v){var c=document.createElement("span");c.className="bt-chip"+(alt?" alt":"");c.textContent=v;el.appendChild(c)});
+  }
+
+  function show(){
+    var s=steps[idx];
+    nodes.forEach(function(n){
+      var g=$("btn"+n.id);var cls="bt-node";
+      if(s.out.indexOf(n.id)>-1)cls+=" done";
+      if(s.cur===n.id)cls+=" cur";
+      g.setAttribute("class",cls);
+    });
+    $("btMsg").textContent=s.msg;
+    chips($("btOut"),s.out.map(function(i){return byId[i].v}),false,"Nothing visited yet");
+    chips($("btList"),s.list,true,kind==="lvl"?"Queue is empty":"Stack is empty");
+    $("btPrev").disabled=idx===0;$("btNext").disabled=idx===steps.length-1;
+  }
+
+  function stop(){if(timer){clearInterval(timer);timer=null}$("btPlay").textContent="Play"}
+  function play(){
+    if(timer){stop();return}
+    if(idx>=steps.length-1)idx=0;
+    $("btPlay").textContent="Pause";
+    function tick(){
+      if(idx>=steps.length-1){stop();return}
+      idx++;show();
+    }
+    tick();
+    timer=setInterval(tick,1800-Number($("btSpeed").value));
+  }
+
+  function setKind(k){
+    stop();kind=k;
+    document.querySelectorAll("#btKinds button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.k===k)});
+    $("btRule").textContent=KINDS[k].label+": "+KINDS[k].rule;
+    $("btUse").textContent=KINDS[k].use;
+    $("btCode").textContent=KINDS[k].code;
+    $("btListTitle").textContent=k==="lvl"?"Queue":"Call stack";
+    if(root){steps=makeSteps();idx=0;show()}
+  }
+
+  function loadTree(arr,about){
+    stop();root=build(arr);
+    if(!root){$("btErr").textContent="Enter at least one value. The first value is the root.";return false}
+    if(arr.length>31){$("btErr").textContent="Keep it to 31 values or fewer so the tree stays readable.";return false}
+    $("btErr").textContent="";
+    $("btAbout").textContent=about;
+    draw();steps=makeSteps();idx=0;show();return true;
+  }
+
+  // setup
+  var sel=$("btEx");
+  EXAMPLES.forEach(function(e,i){var o=document.createElement("option");o.value=i;o.textContent=e.name;sel.appendChild(o)});
+  Object.keys(KINDS).forEach(function(k){
+    var b=document.createElement("button");b.textContent=KINDS[k].label;b.dataset.k=k;
+    b.addEventListener("click",function(){setKind(k)});$("btKinds").appendChild(b);
+  });
+  sel.addEventListener("change",function(){
+    var e=EXAMPLES[sel.value];$("btCustom").value=e.arr;loadTree(parse(e.arr),e.about);
+  });
+  $("btLoad").addEventListener("click",function(){
+    loadTree(parse($("btCustom").value),"Your custom tree, read in level order. Use null for a missing child.");
+  });
+  $("btCustom").addEventListener("keydown",function(ev){if(ev.key==="Enter")$("btLoad").click()});
+  $("btPlay").addEventListener("click",play);
+  $("btNext").addEventListener("click",function(){stop();if(idx<steps.length-1){idx++;show()}});
+  $("btPrev").addEventListener("click",function(){stop();if(idx>0){idx--;show()}});
+  $("btReset").addEventListener("click",function(){stop();idx=0;show()});
+  $("btSpeed").addEventListener("input",function(){if(timer){clearInterval(timer);timer=setInterval(function(){if(idx>=steps.length-1){stop();return}idx++;show()},1800-Number(this.value))}});
+
+  $("btCustom").value=EXAMPLES[0].arr;
+  loadTree(parse(EXAMPLES[0].arr),EXAMPLES[0].about);
+  setKind("pre");
+})();
+</script>
+</body>
+</html>
