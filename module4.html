@@ -116,7 +116,57 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 <tr><td>Strictly (full) binary tree</td><td>Every node has 0 or 2 children</td></tr>
 <tr><td>Complete binary tree</td><td>All levels full except possibly the last, which is filled left to right</td></tr>
 <tr><td>Perfect binary tree</td><td>All internal nodes have 2 children and all leaves are at the same level</td></tr>
-<tr><td>Skewed binary tree</td><td>Every node has only a left child (left skewed) or only a right child (right skewed)</td></tr></table></div></section>
+<tr><td>Skewed binary tree</td><td>Every node has only a left child (left skewed) or only a right child (right skewed)</td></tr></table></div>
+<h3>Visual comparison of the four binary tree types</h3>
+<p>Each diagram uses circles for nodes and lines for child links. Compare the number and position of children to identify the tree type.</p>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>1. Strictly (full) binary tree</h4>
+<p>Every node has either exactly two children or no children. A node with only one child is not allowed.</p>
+<svg viewBox="0 0 440 190" role="img" aria-label="Strictly full binary tree: root A has children B and C, B has D and E, C has F and G">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M220 28 L120 88 M220 28 L320 88 M120 88 L65 150 M120 88 L175 150 M320 88 L265 150 M320 88 L375 150"/></g>
+<g fill="var(--accbg)" stroke="var(--acc)" stroke-width="2"><circle cx="220" cy="28" r="18"/><circle cx="120" cy="88" r="18"/><circle cx="320" cy="88" r="18"/><circle cx="65" cy="150" r="18"/><circle cx="175" cy="150" r="18"/><circle cx="265" cy="150" r="18"/><circle cx="375" cy="150" r="18"/></g>
+<g fill="var(--ink)" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700"><text x="220" y="28">A</text><text x="120" y="88">B</text><text x="320" y="88">C</text><text x="65" y="150">D</text><text x="175" y="150">E</text><text x="265" y="150">F</text><text x="375" y="150">G</text></g></svg>
+<div class="note"><b>Check:</b> A, B and C each have 2 children; D, E, F and G have 0 children. All nodes satisfy the 0-or-2 rule.</div>
+</div>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>2. Complete binary tree</h4>
+<p>Every level is completely filled except possibly the last. The last level must be filled from left to right, with no gaps.</p>
+<svg viewBox="0 0 440 210" role="img" aria-label="Complete binary tree with a partially filled last level occupying the leftmost positions">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M220 28 L120 88 M220 28 L320 88 M120 88 L65 150 M120 88 L175 150 M320 88 L265 150"/></g>
+<g fill="var(--accbg)" stroke="var(--acc)" stroke-width="2"><circle cx="220" cy="28" r="18"/><circle cx="120" cy="88" r="18"/><circle cx="320" cy="88" r="18"/><circle cx="65" cy="150" r="18"/><circle cx="175" cy="150" r="18"/><circle cx="265" cy="150" r="18"/></g>
+<g fill="var(--ink)" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700"><text x="220" y="28">A</text><text x="120" y="88">B</text><text x="320" y="88">C</text><text x="65" y="150">D</text><text x="175" y="150">E</text><text x="265" y="150">F</text></g>
+<g fill="var(--mute)" font-size="12"><text x="12" y="32">Level 1</text><text x="12" y="92">Level 2</text><text x="12" y="154">Level 3</text></g>
+<path d="M375 150 L415 150" stroke="var(--acc)" stroke-dasharray="4 4" fill="none"/><text x="405" y="174" fill="var(--mute)" text-anchor="middle" font-size="11">Next slot</text>
+</svg>
+<div class="note"><b>Check:</b> The last level has D, E and F in the leftmost positions. The next available position would be to the right of F. No position is skipped.</div>
+</div>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>3. Perfect binary tree</h4>
+<p>All internal nodes have exactly two children, and all leaf nodes are at the same level. Every level is completely filled.</p>
+<svg viewBox="0 0 440 190" role="img" aria-label="Perfect binary tree with all levels filled and all four leaves at the same level">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M220 25 L120 82 M220 25 L320 82 M120 82 L65 145 M120 82 L175 145 M320 82 L265 145 M320 82 L375 145"/></g>
+<g fill="var(--accbg)" stroke="var(--acc)" stroke-width="2"><circle cx="220" cy="25" r="18"/><circle cx="120" cy="82" r="18"/><circle cx="320" cy="82" r="18"/><circle cx="65" cy="145" r="18"/><circle cx="175" cy="145" r="18"/><circle cx="265" cy="145" r="18"/><circle cx="375" cy="145" r="18"/></g>
+<g fill="var(--ink)" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700"><text x="220" y="25">A</text><text x="120" y="82">B</text><text x="320" y="82">C</text><text x="65" y="145">D</text><text x="175" y="145">E</text><text x="265" y="145">F</text><text x="375" y="145">G</text></g></svg>
+<div class="note"><b>Check:</b> Every level is full. All four leaves (D, E, F, G) are at level 3. This tree is both perfect and complete.</div>
+</div>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>4. Skewed binary trees</h4>
+<p>A skewed tree forms a chain because each node has only one child. It may lean left or right.</p>
+<svg viewBox="0 0 440 230" role="img" aria-label="Left-skewed and right-skewed binary trees shown side by side">
+<g stroke="var(--mute)" stroke-width="2" fill="none"><path d="M105 28 L70 88 L35 148 L12 208 M335 28 L370 88 L405 148 L428 208"/></g>
+<g fill="var(--accbg)" stroke="var(--acc)" stroke-width="2"><circle cx="105" cy="28" r="17"/><circle cx="70" cy="88" r="17"/><circle cx="35" cy="148" r="17"/><circle cx="12" cy="208" r="17"/><circle cx="335" cy="28" r="17"/><circle cx="370" cy="88" r="17"/><circle cx="405" cy="148" r="17"/><circle cx="428" cy="208" r="17"/></g>
+<g fill="var(--ink)" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700"><text x="105" y="28">A</text><text x="70" y="88">B</text><text x="35" y="148">C</text><text x="12" y="208">D</text><text x="335" y="28">A</text><text x="370" y="88">B</text><text x="405" y="148">C</text><text x="428" y="208">D</text></g>
+<g fill="var(--acc)" font-size="13" font-weight="700" text-anchor="middle"><text x="110" y="226">Left-skewed</text><text x="330" y="226">Right-skewed</text></g></svg>
+<div class="note"><b>Check:</b> In a left-skewed tree each node has only a left child. In a right-skewed tree each node has only a right child. Both have chain-like structure.</div>
+</div>
+<h3>Quick comparison: remember the difference</h3>
+<div class="tw"><table><tr><th>Type</th><th>Key rule to remember</th><th>Visual clue</th></tr>
+<tr><td>Strictly full</td><td>Each node has 0 or 2 children</td><td>No node has exactly one child</td></tr>
+<tr><td>Complete</td><td>Last level may be incomplete, but fills left to right</td><td>No gaps before an occupied last-level position</td></tr>
+<tr><td>Perfect</td><td>All levels full; all leaves at same level</td><td>Symmetric, fully filled levels</td></tr>
+<tr><td>Skewed</td><td>Each node has at most one child, all leaning one way</td><td>Looks like a linked list</td></tr></table></div>
+<div class="note"><b>Exam tip:</b> Every perfect binary tree is both complete and strictly full. A complete binary tree need not be perfect. A strictly full binary tree need not be complete.</div>
+</section>
 
 <section id="t3"><h2>3. Properties of binary trees</h2>
 <div class="tw"><table><tr><th>Property</th><th>Statement</th></tr>
