@@ -182,6 +182,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 <p>For a node stored at index <code>i</code> (1-based): parent = ⌊i/2⌋, left child = 2i, right child = 2i + 1. With 0-based indexing, children are 2i + 1 and 2i + 2.</p>
 <div class="tw"><table><tr><th>Index</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td>Node (tree above)</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>—</td><td>F</td></tr></table></div>
 <p>Efficient for complete trees; wasteful for skewed trees because unused slots stay empty.</p>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>Array representation of the example tree</h4>
+<p>Each node is stored at the index shown inside its circle. Index 6 is C's missing left child, so that slot stays empty.</p>
+<svg viewBox="0 0 680 330" role="img" aria-label="Binary tree with root A, children B and C, D and E under B, F as right child of C, stored in a 7-slot array where index 6 is empty">
+<g stroke="var(--mute)" stroke-width="1.5"><line x1="319.3" y1="57.1" x2="240.7" y2="102.9"/><line x1="360.7" y1="57.1" x2="439.3" y2="102.9"/><line x1="203" y1="132" x2="167" y2="168"/><line x1="237" y1="132" x2="273" y2="168"/><line x1="477" y1="132" x2="513" y2="168"/></g>
+<line x1="443" y1="132" x2="407" y2="168" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.6"/>
+<circle class="n" cx="340" cy="45" r="24"/><text x="340" y="38">A</text><text class="cap" x="340" y="55">1</text><circle class="n" cx="220" cy="115" r="24"/><text x="220" y="108">B</text><text class="cap" x="220" y="125">2</text><circle class="n" cx="460" cy="115" r="24"/><text x="460" y="108">C</text><text class="cap" x="460" y="125">3</text><circle class="n" cx="150" cy="185" r="24"/><text x="150" y="178">D</text><text class="cap" x="150" y="195">4</text><circle class="n" cx="290" cy="185" r="24"/><text x="290" y="178">E</text><text class="cap" x="290" y="195">5</text><circle class="n" cx="530" cy="185" r="24"/><text x="530" y="178">F</text><text class="cap" x="530" y="195">7</text>
+<circle fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="4 4" cx="390" cy="185" r="24"/><text class="cap" x="390" y="178">6</text><text class="cap" x="390" y="194">empty</text>
+<rect class="n" x="95" y="250" width="70" height="40"/><text x="130" y="270">A</text><text class="cap" x="130" y="310">1</text><rect class="n" x="165" y="250" width="70" height="40"/><text x="200" y="270">B</text><text class="cap" x="200" y="310">2</text><rect class="n" x="235" y="250" width="70" height="40"/><text x="270" y="270">C</text><text class="cap" x="270" y="310">3</text><rect class="n" x="305" y="250" width="70" height="40"/><text x="340" y="270">D</text><text class="cap" x="340" y="310">4</text><rect class="n" x="375" y="250" width="70" height="40"/><text x="410" y="270">E</text><text class="cap" x="410" y="310">5</text><rect fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="4 4" x="445" y="250" width="70" height="40"/><text class="cap" x="480" y="270">empty</text><text class="cap" x="480" y="310">6</text><rect class="n" x="515" y="250" width="70" height="40"/><text x="550" y="270">F</text><text class="cap" x="550" y="310">7</text>
+</svg>
+<div class="note"><b>Check:</b> 7 slots, 6 used. Parent of index i is ⌊i/2⌋: F is at 7, so its parent is at 3 (C). In a skewed tree most slots would be empty.</div>
+</div>
+
 <h3>4.2 Linked representation</h3>
 <pre><code>struct node {
     int data;
@@ -194,7 +207,20 @@ NODE getnode(int x) {
     p-&gt;data = x;  p-&gt;left = p-&gt;right = NULL;
     return p;
 }</code></pre>
-<p>Dynamic, no wasted space for missing nodes, but each node stores two pointers. A tree with n nodes has n + 1 null pointers.</p></section>
+<p>Dynamic, no wasted space for missing nodes, but each node stores two pointers. A tree with n nodes has n + 1 null pointers.</p>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>Linked representation of the same tree</h4>
+<p>Each node has three fields: left pointer, data, right pointer. A dot is a pointer to a child; <i>null</i> means no child.</p>
+<svg viewBox="0 0 680 275" role="img" aria-label="Six linked nodes each with left pointer, data and right pointer; five pointers are used and seven are null">
+<defs><marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g stroke="var(--mute)" stroke-width="1.5"><line x1="304" y1="52" x2="222" y2="97" marker-end="url(#arrL)"/><line x1="376" y1="52" x2="458" y2="97" marker-end="url(#arrL)"/><line x1="184" y1="132" x2="126" y2="177" marker-end="url(#arrL)"/><line x1="256" y1="132" x2="254" y2="177" marker-end="url(#arrL)"/><line x1="496" y1="132" x2="522" y2="177" marker-end="url(#arrL)"/></g>
+<rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="286" y="20" width="36" height="32"/><circle cx="304" cy="36" r="3" style="fill:var(--ink)"/><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="358" y="20" width="36" height="32"/><circle cx="376" cy="36" r="3" style="fill:var(--ink)"/><rect class="n" x="322" y="20" width="36" height="32"/><text x="340" y="36">A</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="166" y="100" width="36" height="32"/><circle cx="184" cy="116" r="3" style="fill:var(--ink)"/><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="238" y="100" width="36" height="32"/><circle cx="256" cy="116" r="3" style="fill:var(--ink)"/><rect class="n" x="202" y="100" width="36" height="32"/><text x="220" y="116">B</text><rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="406" y="100" width="36" height="32"/><text class="cap" x="424" y="116">null</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="478" y="100" width="36" height="32"/><circle cx="496" cy="116" r="3" style="fill:var(--ink)"/><rect class="n" x="442" y="100" width="36" height="32"/><text x="460" y="116">C</text>
+<rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="70" y="180" width="36" height="32"/><text class="cap" x="88" y="196">null</text><rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="142" y="180" width="36" height="32"/><text class="cap" x="160" y="196">null</text><rect class="n" x="106" y="180" width="36" height="32"/><text x="124" y="196">D</text><rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="200" y="180" width="36" height="32"/><text class="cap" x="218" y="196">null</text><rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="272" y="180" width="36" height="32"/><text class="cap" x="290" y="196">null</text><rect class="n" x="236" y="180" width="36" height="32"/><text x="254" y="196">E</text><rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="470" y="180" width="36" height="32"/><text class="cap" x="488" y="196">null</text><rect style="fill:var(--bg);stroke:var(--mute);stroke-width:1.2" x="542" y="180" width="36" height="32"/><text class="cap" x="560" y="196">null</text><rect class="n" x="506" y="180" width="36" height="32"/><text x="524" y="196">F</text>
+<text class="cap" x="340" y="250">6 nodes, 12 pointer slots: 5 used, 7 null (n + 1)</text>
+</svg>
+<div class="note"><b>Check:</b> n nodes have 2n pointer slots and n − 1 edges, so 2n − (n − 1) = n + 1 are NULL. Threaded trees (section 6) reuse these NULL pointers.</div>
+</div>
+</section>
 
 <section id="t5">
 <div class="note"><b>Interactive practice:</b> Explore Inorder, Preorder, Postorder and Level Order traversal with step-by-step animation. You can also load your own binary tree using level-order input.<p><a href="binary-tree-traversal.html" style="font-weight:700;color:var(--acc)">Open Binary Tree Traversal Animation →</a></p></div>
@@ -306,16 +332,105 @@ void postorder(NODE root) {
  paint();
 })();
 </script>
+<h3>Practice: write all three traversals</h3>
+<div id="tpr">
+<style>
+#tpr .tpbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+#tpr .tpbtn{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--acc);background:transparent;color:var(--acc);padding:5px 14px;border-radius:6px}
+#tpr .tpbtn:hover{background:var(--accbg)}
+#tpr .tpbtn.on{background:var(--acc);color:var(--card)}
+#tpr .tptree{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)}
+#tpr .tptree h4{margin:0 0 6px}
+#tpr .tptree svg{max-width:none;margin:6px auto}
+#tpr .tphint{margin:6px 0 10px;color:var(--mute);font-size:14.5px}
+#tpr .ans{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+#tpr .ans.show{display:block}
+#tpr .ans p{margin:3px 0;font-family:"Courier New",monospace;font-size:14.5px}
+#tpr .ans span{font-family:inherit;color:var(--mute);display:inline-block;min-width:88px}
+</style>
+<p>Six binary trees. Write the preorder, inorder and postorder on paper first, then reveal the answer. Preorder: root, left, right. Inorder: left, root, right. Postorder: left, right, root.</p>
+<div class="tpbar"><button type="button" class="tpbtn" id="tp-all">Reveal all answers</button><button type="button" class="tpbtn" id="tp-none">Hide all</button></div>
+<div id="tp-list"></div>
+</div>
+<script>
+(function(){
+var T=[
+ ["A",["B"],["C"]],
+ ["1",["2",["4"],["5"]],["3"]],
+ ["50",["30",["20"],["40"]],["70",["60"],["80"]]],
+ ["F",["B",["A"],["D",["C"],["E"]]],["G",null,["I",["H"]]]],
+ ["8",["3",["1"],["6",["4"],["7"]]],["10",null,["14",["13"]]]],
+ ["M",["K",null,["L"]],["P",["N"],["Q",null,["R"]]]]
+];
+var hints=["Easy start.","Left subtree is bigger than the right.","A binary search tree, so inorder comes out sorted.","Some nodes have only one child.","Another BST. Check inorder is sorted.","Mixed shapes with missing children."];
+function pre(n,o){if(!n)return o;o.push(n[0]);pre(n[1],o);pre(n[2],o);return o}
+function ino(n,o){if(!n)return o;ino(n[1],o);o.push(n[0]);ino(n[2],o);return o}
+function post(n,o){if(!n)return o;post(n[1],o);post(n[2],o);o.push(n[0]);return o}
+function layout(root){
+ var i=0,pos=[];
+ (function go(n,d){if(!n)return;go(n[1],d+1);var me={v:n[0],x:i++,d:d,p:null};n.__pos=me;pos.push(me);go(n[2],d+1);})(root,0);
+ (function link(n){if(!n)return;[n[1],n[2]].forEach(function(c){if(c){c.__pos.p=n.__pos;link(c)}})})(root);
+ return pos;
+}
+function draw(root){
+ var pos=layout(root),gx=48,gy=56,r=18,maxd=0;
+ pos.forEach(function(p){if(p.d>maxd)maxd=p.d});
+ var W=pos.length*gx+20,H=(maxd+1)*gy+10,out="";
+ pos.forEach(function(p){if(p.p)out+='<line x1="'+(p.p.x*gx+gx/2+10)+'" y1="'+(p.p.d*gy+r+4)+'" x2="'+(p.x*gx+gx/2+10)+'" y2="'+(p.d*gy+r+4)+'"/>'});
+ pos.forEach(function(p){var cx=p.x*gx+gx/2+10,cy=p.d*gy+r+4;out+='<circle class="n" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><text x="'+cx+'" y="'+cy+'">'+p.v+'</text>'});
+ return '<div class="tw"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Practice binary tree">'+out+'</svg></div>';
+}
+var list=document.getElementById("tp-list"),html="";
+T.forEach(function(t,i){
+ html+='<div class="tptree"><h4>Tree '+(i+1)+'</h4>'+draw(t)+'<p class="tphint">'+hints[i]+'</p><button type="button" class="tpbtn" data-i="'+i+'">Reveal answer</button>'+
+ '<div class="ans" id="tp-a'+i+'"><p><span>Preorder</span>'+pre(t,[]).join(" ")+'</p><p><span>Inorder</span>'+ino(t,[]).join(" ")+'</p><p><span>Postorder</span>'+post(t,[]).join(" ")+'</p></div></div>';
+});
+list.innerHTML=html;
+function set(i,show){var a=document.getElementById("tp-a"+i);a.classList.toggle("show",show);var b=list.querySelector('button[data-i="'+i+'"]');b.textContent=show?"Hide answer":"Reveal answer";b.classList.toggle("on",show)}
+list.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;var i=+b.dataset.i;set(i,!document.getElementById("tp-a"+i).classList.contains("show"))});
+document.getElementById("tp-all").onclick=function(){T.forEach(function(_,i){set(i,true)})};
+document.getElementById("tp-none").onclick=function(){T.forEach(function(_,i){set(i,false)})};
+})();
+</script>
 </section>
 
 <section id="t6"><h2>6. Threaded binary trees</h2>
 <p>In a linked binary tree, many pointers are NULL. A <b>threaded binary tree</b> replaces NULL pointers with <i>threads</i> to the inorder predecessor or successor, so inorder traversal needs no recursion or stack.</p>
 <ul><li><b>Right thread:</b> a NULL right pointer points to the inorder successor.</li><li><b>Left thread:</b> a NULL left pointer points to the inorder predecessor.</li><li>Each node carries two flags (<code>lthread</code>, <code>rthread</code>) to tell a real child from a thread.</li><li><b>Single-threaded:</b> only right (or left) threads. <b>Double-threaded:</b> both. A header node is often used so the leftmost and rightmost threads do not dangle.</li></ul>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>Right-threaded binary tree (inorder 10, 20, 30, 40, 60)</h4>
+<p>Dashed arrows are threads. The highlighted nodes 10, 30 and 60 have no right child, so their right pointer is a thread to the inorder successor.</p>
+<svg viewBox="0 0 680 310" role="img" aria-label="Right-threaded binary tree with root 40; threads go from 10 to 20, from 30 to 40, and from 60 to null">
+<defs><marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g stroke="var(--mute)" stroke-width="1.5"><line x1="321" y1="61" x2="209" y2="119"/><line x1="359.2" y1="60.8" x2="480.8" y2="129.2"/><line x1="175.3" y1="156.5" x2="124.7" y2="213.5"/><line x1="204.7" y1="156.5" x2="255.3" y2="213.5"/></g>
+<path stroke="#d98a00" stroke-width="2" stroke-dasharray="5 4" fill="none" d="M130 224 Q178 224 186 166" marker-end="url(#arrT)"/>
+<path stroke="#d98a00" stroke-width="2" stroke-dasharray="5 4" fill="none" d="M291 224 Q340 214 340 76" marker-end="url(#arrT)"/>
+<path stroke="#d98a00" stroke-width="2" stroke-dasharray="5 4" fill="none" d="M524 140 L574 140" marker-end="url(#arrT)"/>
+<circle class="n" cx="340" cy="50" r="22"/><text x="340" y="50">40</text><circle class="n" cx="190" cy="140" r="22"/><text x="190" y="140">20</text><circle fill="#d98a00" fill-opacity="0.22" stroke="#d98a00" stroke-width="1.6" cx="500" cy="140" r="22"/><text x="500" y="140">60</text><circle fill="#d98a00" fill-opacity="0.22" stroke="#d98a00" stroke-width="1.6" cx="110" cy="230" r="22"/><text x="110" y="230">10</text><circle fill="#d98a00" fill-opacity="0.22" stroke="#d98a00" stroke-width="1.6" cx="270" cy="230" r="22"/><text x="270" y="230">30</text>
+<text class="cap" x="610" y="140">null</text>
+<text class="cap" x="340" y="290">Solid lines: child links. Dashed arrows: threads to the inorder successor.</text>
+</svg>
+<div class="note"><b>Traversal:</b> start at the leftmost node (10). If <code>rthread</code> is 1, follow the thread; otherwise go to the leftmost node of the right subtree. No stack is needed.</div>
+</div>
+
 <pre><code>struct tnode {
     int data;
     struct tnode *left, *right;
     int lthread, rthread;   /* 1 = thread, 0 = child */
 };</code></pre>
+<div class="diagram-card" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)">
+<h4>Node structure with thread flags</h4>
+<p>A flag of 1 means the pointer is a thread; 0 means it is a real child.</p>
+<svg viewBox="0 0 680 275" role="img" aria-label="Threaded node layout with lthread, left, data, right, rthread; example node 20 with real children and node 30 with both pointers as threads">
+<text class="cap" x="340" y="28">Node layout</text>
+<rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="90" y="40" width="100" height="40"/><text x="140" y="60">lthread</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="190" y="40" width="100" height="40"/><text x="240" y="60">left</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="290" y="40" width="100" height="40"/><text x="340" y="60">data</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="390" y="40" width="100" height="40"/><text x="440" y="60">right</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="490" y="40" width="100" height="40"/><text x="540" y="60">rthread</text>
+<text class="cap" x="340" y="112">Node 20: both pointers are real children</text>
+<rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="90" y="122" width="100" height="40"/><text x="140" y="142">0</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="190" y="122" width="100" height="40"/><text x="240" y="142">→ 10</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="290" y="122" width="100" height="40"/><text x="340" y="142">20</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="390" y="122" width="100" height="40"/><text x="440" y="142">→ 30</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="490" y="122" width="100" height="40"/><text x="540" y="142">0</text>
+<text class="cap" x="340" y="194">Node 30: leaf, both pointers are threads (predecessor 20, successor 40)</text>
+<rect fill="#d98a00" fill-opacity="0.22" stroke="#d98a00" stroke-width="1.6" x="90" y="204" width="100" height="40"/><text x="140" y="224">1</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="190" y="204" width="100" height="40"/><text x="240" y="224">→ 20</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="290" y="204" width="100" height="40"/><text x="340" y="224">30</text><rect style="fill:var(--card);stroke:var(--mute);stroke-width:1.2" x="390" y="204" width="100" height="40"/><text x="440" y="224">→ 40</text><rect fill="#d98a00" fill-opacity="0.22" stroke="#d98a00" stroke-width="1.6" x="490" y="204" width="100" height="40"/><text x="540" y="224">1</text>
+</svg>
+</div>
+
 <p><b>Advantages:</b> faster inorder traversal, no stack, easy to find successor and predecessor. <b>Disadvantages:</b> extra flag bits, and insertion and deletion are more complex.</p></section>
 
 <section id="t7"><h2>7. Binary search trees (BST)</h2>
@@ -352,7 +467,166 @@ NODE delete(NODE root, int key) {
     }
     return root;
 }</code></pre>
-<p><b>Complexity:</b> search, insert and delete take O(h): O(log n) for a balanced tree, O(n) for a skewed one (for example, inserting 10, 20, 30, 40 in sorted order).</p></section>
+<p><b>Complexity:</b> search, insert and delete take O(h): O(log n) for a balanced tree, O(n) for a skewed one (for example, inserting 10, 20, 30, 40 in sorted order).</p><h3>7.3 Complete menu-driven program (bst.c)</h3>
+<p>A runnable C program that builds a BST by repeated insertion and offers preorder, inorder, postorder and search from a menu. Duplicate keys are rejected.</p>
+<details>
+<summary>Show full program: bst.c</summary>
+<pre><code>#include&lt;stdio.h&gt;
+#include&lt;stdlib.h&gt;
+typedef struct NODE
+{
+    int info;
+    struct NODE *lchild;
+    struct NODE *rchild;
+}node;
+node *root=NULL;
+node *tree;
+void create();
+node* insert(int);
+void preorder(node*);
+void inorder(node*);
+void postorder(node*);
+int search(node *,int);
+int main()
+{
+    int ch,key,flag=0;
+    do
+        {
+            printf(&quot;\n1.create\n2.preorder\n3.inorder\n4.postorder\n5.search\n6.exit\n&quot;);
+            printf(&quot;enter your choice:&quot;);
+            scanf(&quot;%d&quot;,&amp;ch);
+            switch(ch)
+                {
+                    case 1:create();
+                            break;
+                    case 2:preorder(root);
+                            break;
+                    case 3:inorder(root);
+                            break;
+                    case 4:postorder(root);
+                            break;
+                    case 5:printf(&quot;enter the search key:&quot;);
+                            scanf(&quot;%d&quot;,&amp;key);
+                            flag=search(root,key);
+                            if(flag==1)
+                            printf(&quot;element is found&quot;);
+                            else
+                            printf(&quot;not found&quot;);
+                            break;
+                    case 6:exit(0);
+                    default:printf(&quot;invalid choice&quot;);
+                }
+        }while(ch!=6);
+    return 0;
+}
+void create()
+{
+    int i,n,e;
+    printf(&quot;enter the no of nodes:&quot;);
+    scanf(&quot;%d&quot;,&amp;n);
+    printf(&quot;enter the element:&quot;);
+    for(i=0;i&lt;n;i++)
+        {
+            scanf(&quot;%d&quot;,&amp;e);
+            root=insert(e);
+        }
+    printf(&quot;tree constructed\n&quot;);
+}
+node* insert(int e)
+{
+    node *nn,*prev,*temp;
+    nn=(node*)malloc(sizeof(node));
+    nn-&gt;rchild=NULL;
+    nn-&gt;lchild=NULL;
+    nn-&gt;info=e;
+        if(root==NULL)
+        {
+            root=nn;
+            return(root);
+        }
+        else
+        {
+            temp=root;
+            while(temp!=NULL)
+                {
+                    prev=temp;
+                        if(temp-&gt;info&gt;nn-&gt;info)
+                            temp=temp-&gt;lchild;
+                        else if(temp-&gt;info&lt;nn-&gt;info)
+                            temp=temp-&gt;rchild;
+                        else
+                            {
+                                printf(&quot;duplicate&quot;);
+                                free(nn);
+                                return(root);
+                            }
+                }
+                if(prev-&gt;info&lt;nn-&gt;info)
+                    prev-&gt;rchild=nn;
+                else
+                    prev-&gt;lchild=nn;
+            return(root);
+        }
+}
+void preorder(node *tree)
+{
+    if(tree==NULL)
+        return;
+    else
+        {
+            printf(&quot;%d\t&quot;,tree-&gt;info);
+            preorder(tree-&gt;lchild);
+            preorder(tree-&gt;rchild);
+        }
+}
+void postorder(node *tree)
+{
+    if(tree==NULL)
+        return;
+    else
+        {
+            postorder(tree-&gt;lchild);
+            postorder(tree-&gt;rchild);
+            printf(&quot;%d\t&quot;,tree-&gt;info);
+        }
+}
+void inorder(node *tree)
+{
+    if(tree==NULL)
+        return;
+    else
+        {
+            inorder(tree-&gt;lchild);
+            printf(&quot;%d\t&quot;,tree-&gt;info);
+            inorder(tree-&gt;rchild);
+        }
+}
+int search(node *root,int e)
+{
+    if(root==NULL)
+    {
+    return 0;
+}
+    else if(root-&gt;info==e)
+    return 1;
+    else if(root-&gt;info&gt;e)
+    return search(root-&gt;lchild,e);
+    else
+    return search(root-&gt;rchild,e);
+}</code></pre>
+</details>
+<h4>Sample run</h4>
+<p>Menu choice 1 with <code>n = 7</code> and keys <code>50 30 70 20 40 60 80</code> builds the tree drawn above.</p>
+<div class="tw"><table>
+<tr><th>Menu choice</th><th>Output</th></tr>
+<tr><td>3 (inorder)</td><td>20 30 40 50 60 70 80 (sorted)</td></tr>
+<tr><td>2 (preorder)</td><td>50 30 20 40 70 60 80</td></tr>
+<tr><td>4 (postorder)</td><td>20 40 30 60 80 70 50</td></tr>
+<tr><td>5 (search 60)</td><td>element is found</td></tr>
+<tr><td>5 (search 99)</td><td>not found</td></tr>
+</table></div>
+<div class="note"><b>Points to note:</b> <code>insert()</code> walks down from the root keeping a <code>prev</code> pointer, then attaches the new node as the left or right child of <code>prev</code>. In <code>search()</code>, each recursive call must be <code>return search(...)</code>; without <code>return</code> the function result is undefined. If a duplicate is found, the new node is freed so no memory leaks.</div>
+</section>
 
 <section id="t8"><h2>8. Application: evaluation of expressions</h2>
 <p>An <b>expression tree</b> has operands at the leaves and operators at internal nodes. Inorder gives the infix form, preorder gives prefix, and postorder gives postfix.</p>
