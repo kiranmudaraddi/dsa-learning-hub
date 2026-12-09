@@ -333,20 +333,20 @@ void postorder(NODE root) {
 })();
 </script>
 <h3>Practice: write all three traversals</h3>
-<div id="tpr">
+<div id="tpr" class="tpwrap">
 <style>
-#tpr .tpbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-#tpr .tpbtn{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--acc);background:transparent;color:var(--acc);padding:5px 14px;border-radius:6px}
-#tpr .tpbtn:hover{background:var(--accbg)}
-#tpr .tpbtn.on{background:var(--acc);color:var(--card)}
-#tpr .tptree{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)}
-#tpr .tptree h4{margin:0 0 6px}
-#tpr .tptree svg{max-width:none;margin:6px auto}
-#tpr .tphint{margin:6px 0 10px;color:var(--mute);font-size:14.5px}
-#tpr .ans{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
-#tpr .ans.show{display:block}
-#tpr .ans p{margin:3px 0;font-family:"Courier New",monospace;font-size:14.5px}
-#tpr .ans span{font-family:inherit;color:var(--mute);display:inline-block;min-width:88px}
+.tpwrap .tpbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.tpwrap .tpbtn{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--acc);background:transparent;color:var(--acc);padding:5px 14px;border-radius:6px}
+.tpwrap .tpbtn:hover{background:var(--accbg)}
+.tpwrap .tpbtn.on{background:var(--acc);color:var(--card)}
+.tpwrap .tptree{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--bg)}
+.tpwrap .tptree h4{margin:0 0 6px}
+.tpwrap .tptree svg{max-width:none;margin:6px auto}
+.tpwrap .tphint{margin:6px 0 10px;color:var(--mute);font-size:14.5px}
+.tpwrap .ans{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.tpwrap .ans.show{display:block}
+.tpwrap .ans p{margin:3px 0;font-family:"Courier New",monospace;font-size:14.5px}
+.tpwrap .ans span{font-family:inherit;color:var(--mute);display:inline-block;min-width:88px}
 </style>
 <p>Six binary trees. Write the preorder, inorder and postorder on paper first, then reveal the answer. Preorder: root, left, right. Inorder: left, root, right. Postorder: left, right, root.</p>
 <div class="tpbar"><button type="button" class="tpbtn" id="tp-all">Reveal all answers</button><button type="button" class="tpbtn" id="tp-none">Hide all</button></div>
@@ -390,6 +390,85 @@ function set(i,show){var a=document.getElementById("tp-a"+i);a.classList.toggle(
 list.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;var i=+b.dataset.i;set(i,!document.getElementById("tp-a"+i).classList.contains("show"))});
 document.getElementById("tp-all").onclick=function(){T.forEach(function(_,i){set(i,true)})};
 document.getElementById("tp-none").onclick=function(){T.forEach(function(_,i){set(i,false)})};
+})();
+</script>
+<h3>Construct the tree from traversals</h3>
+<p>Drawing the tree back from its traversals is a standard exam question. Inorder must always be one of the two orders given.</p>
+<div class="flow"><span>Preorder + Inorder</span><span>Root = first node of preorder</span></div>
+<div class="flow"><span>Postorder + Inorder</span><span>Root = last node of postorder</span></div>
+<ol>
+<li>Pick the root from the preorder (first) or postorder (last) sequence.</li>
+<li>Find the root in the inorder sequence. Everything to its left is the left subtree; everything to its right is the right subtree.</li>
+<li>Count the nodes in the left part and cut the preorder or postorder sequence to the same sizes.</li>
+<li>Repeat steps 1 to 3 on the left part and on the right part until no nodes remain.</li>
+</ol>
+<div class="note"><b>Worked example:</b> Preorder <code>A B D E C F</code>, Inorder <code>D B E A C F</code>. The root is A. In inorder, <code>D B E</code> lies left of A and <code>C F</code> lies right. In the left part the preorder is <code>B D E</code>, so B is its root with D on its left and E on its right. In the right part the preorder is <code>C F</code>, so C is its root and F is its right child (F comes after C in inorder).</div>
+<div class="note"><b>Preorder + postorder is not enough.</b> Preorder <code>A B</code> and postorder <code>B A</code> fit both trees below, because B could be the left or the right child of A. Only inorder tells left from right.</div>
+<div id="bd-amb" style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center"></div>
+<div id="bdr" class="tpwrap">
+<h4>Practice: draw the tree</h4>
+<p>Try each problem on paper first, then press Show tree.</p>
+<div class="tpbar"><button type="button" class="tpbtn" id="bd-all">Show all trees</button><button type="button" class="tpbtn" id="bd-none">Hide all</button></div>
+<div id="bd-list"></div>
+</div>
+<script>
+(function(){
+var P=[
+ {k:"pre",ino:"D B E A C F",ord:"A B D E C F",hint:"Preorder and inorder."},
+ {k:"post",ino:"4 2 5 1 3",ord:"4 5 2 3 1",hint:"Postorder and inorder: the root is the last value."},
+ {k:"bst",ord:"50 30 20 40 70 60 80",hint:"Only the preorder of a BST is given. Sort it to get the inorder."},
+ {k:"pre",ino:"G D H B E A C I F",ord:"A B D G H E C F I",hint:"Nine nodes. Watch for nodes with only one child."},
+ {k:"post",ino:"B A E C F D G",ord:"B E F C G D A",hint:"Postorder and inorder with an uneven shape."}
+];
+function arr(t){return t.split(" ")}
+function fromPre(i,o){if(!i.length)return null;var r=o[0],k=i.indexOf(r);return [r,fromPre(i.slice(0,k),o.slice(1,k+1)),fromPre(i.slice(k+1),o.slice(k+1))]}
+function fromPost(i,o){if(!i.length)return null;var r=o[o.length-1],k=i.indexOf(r);return [r,fromPost(i.slice(0,k),o.slice(0,k)),fromPost(i.slice(k+1),o.slice(k,o.length-1))]}
+function pre(n,o){if(!n)return o;o.push(n[0]);pre(n[1],o);pre(n[2],o);return o}
+function ino(n,o){if(!n)return o;ino(n[1],o);o.push(n[0]);ino(n[2],o);return o}
+function post(n,o){if(!n)return o;post(n[1],o);post(n[2],o);o.push(n[0]);return o}
+function layout(root){
+ var i=0,pos=[];
+ (function go(n,d){if(!n)return;go(n[1],d+1);var me={v:n[0],x:i++,d:d,p:null};n.__pos=me;pos.push(me);go(n[2],d+1);})(root,0);
+ (function link(n){if(!n)return;[n[1],n[2]].forEach(function(c){if(c){c.__pos.p=n.__pos;link(c)}})})(root);
+ return pos;
+}
+function draw(root){
+ var pos=layout(root),gx=48,gy=56,r=18,maxd=0;
+ pos.forEach(function(p){if(p.d>maxd)maxd=p.d});
+ var W=pos.length*gx+20,H=(maxd+1)*gy+10,out="";
+ pos.forEach(function(p){if(p.p)out+='<line x1="'+(p.p.x*gx+gx/2+10)+'" y1="'+(p.p.d*gy+r+4)+'" x2="'+(p.x*gx+gx/2+10)+'" y2="'+(p.d*gy+r+4)+'"/>'});
+ pos.forEach(function(p){var cx=p.x*gx+gx/2+10,cy=p.d*gy+r+4;out+='<circle class="n" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/><text x="'+cx+'" y="'+cy+'">'+p.v+'</text>'});
+ return '<div class="tw"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Binary tree">'+out+'</svg></div>';
+}
+function build(q){
+ var o=arr(q.ord),i=q.k==="bst"?o.slice().sort(function(a,b){return a-b}):arr(q.ino);
+ return {t:q.k==="post"?fromPost(i,o):fromPre(i,o),i:i,o:o};
+}
+var amb=document.getElementById("bd-amb");
+amb.innerHTML='<div class="tptree" style="margin:0"><h4>Tree 1: B is the left child</h4>'+draw(["A",["B"],null])+'</div><div class="tptree" style="margin:0"><h4>Tree 2: B is the right child</h4>'+draw(["A",null,["B"]])+'</div>';
+var list=document.getElementById("bd-list"),html="";
+P.forEach(function(q,n){
+ var given=q.k==="bst"?'<p><span>Preorder</span>'+q.ord+'</p><p><span>Type</span>Binary search tree</p>'
+   :'<p><span>'+(q.k==="pre"?"Preorder":"Postorder")+'</span>'+q.ord+'</p><p><span>Inorder</span>'+q.ino+'</p>';
+ html+='<div class="tptree"><h4>Problem '+(n+1)+'</h4><div class="ans show" style="display:block;border:0;margin:0;padding:0">'+given+'</div><p class="tphint">'+q.hint+'</p><button type="button" class="tpbtn" data-i="'+n+'">Show tree</button><div class="ans" id="bd-a'+n+'"></div></div>';
+});
+list.innerHTML=html;
+function fill(n){
+ var q=P[n],b=build(q),t=b.t,root=t[0],k=b.i.indexOf(root);
+ var how=q.k==="post"?"last in postorder":q.k==="bst"?"first in preorder":"first in preorder";
+ var st='<p style="font-family:inherit"><b>Root:</b> '+root+' ('+how+'). In inorder, left of '+root+' is ['+(b.i.slice(0,k).join(" ")||"empty")+'] and right is ['+(b.i.slice(k+1).join(" ")||"empty")+']. Repeat the split inside each part.</p>';
+ var chk='<p><span>Preorder</span>'+pre(t,[]).join(" ")+'</p><p><span>Inorder</span>'+ino(t,[]).join(" ")+'</p><p><span>Postorder</span>'+post(t,[]).join(" ")+'</p>';
+ document.getElementById("bd-a"+n).innerHTML=st+draw(t)+chk;
+}
+function set(n,show){
+ var a=document.getElementById("bd-a"+n);
+ if(show&&!a.innerHTML)fill(n);
+ a.classList.toggle("show",show);
+ var b=list.querySelector('button[data-i="'+n+'"]');b.textContent=show?"Hide tree":"Show tree";b.classList.toggle("on",show);
+}
+list.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(!b)return;var n=+b.dataset.i;set(n,!document.getElementById("bd-a"+n).classList.contains("show"))});
+document.getElementById("bd-all").onclick=function(){P.forEach(function(_,n){set(n,true)})};
+document.getElementById("bd-none").onclick=function(){P.forEach(function(_,n){set(n,false)})};
 })();
 </script>
 </section>
