@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BST Construction Animation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1c1a;--mut:#6b6b64;--card:#fff;--line:#d8d8d0;--acc:#2f6fed;--path:#f2b84b;--new:#2fa36b;--node:#e8eefc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#ececea;--mut:#9a9a94;--card:#1f2024;--line:#3a3b40;--acc:#6f9bff;--path:#d9a43a;--new:#3cbf80;--node:#2a3350}}
+html{color-scheme:light dark}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px}h1{font-size:1.4rem;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}button{cursor:pointer}button:hover{border-color:var(--acc)}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=text]{flex:1;min-width:180px}#msg{min-height:3em;font-weight:500}#stage{overflow-x:auto}svg{display:block;margin:0 auto;max-width:none}
+.n circle{fill:var(--node);stroke:var(--fg);stroke-width:1.5}.n text{fill:var(--fg);font-size:15px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.n.path circle{fill:var(--path);stroke:var(--path)}.n.path text{fill:#1c1c1a}.n.new circle{fill:var(--new);stroke:var(--new);animation:pop .4s}.n.new text{fill:#fff}
+@keyframes pop{from{r:2}to{r:20}}line{stroke:var(--mut);stroke-width:1.5}.mut{color:var(--mut);font-size:.9rem}
+</style></head><body><main>
+<h1>Binary Search Tree – Construction Animation</h1>
+<p class="sub">Each key is compared from the root: smaller goes left, larger goes right, until an empty spot is found.</p>
+<div class="card"><div class="row" style="margin-bottom:8px">
+<button data-s="50,30,70,20,40,60,80">Balanced</button><button data-s="10,20,30,40,50">Sorted (skewed)</button>
+<button data-s="45,15,79,90,10,55,12,20,50">Random</button><button data-s="8,3,10,1,6,14,4,7,13">Textbook</button>
+</div><div class="row"><input id="seq" type="text" value="50,30,70,20,40,60,80" aria-label="Keys"><button class="p" id="build">Build</button></div></div>
+<div class="card"><div id="stage"></div><div id="msg"></div><div class="row">
+<button id="prev">◀ Back</button><button id="play" class="p">▶ Play</button><button id="next">Step ▶</button><button id="reset">⟲ Reset</button>
+<label class="mut">Speed <input id="spd" type="range" min="1" max="5" value="3"></label><span class="mut" id="cnt"></span></div></div>
+<div class="card mut" id="info"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let frames=[],i=0,timer=null;const clone=o=>JSON.parse(JSON.stringify(o));
+function build(keys){frames=[{t:null,m:"Empty tree. Press Play or Step to insert the first key.",path:[],nw:null}];let root=null;
+for(const v of keys){if(!root){root={v};frames.push({t:clone(root),m:`Insert ${v}: tree is empty, so ${v} becomes the root.`,path:[],nw:v});continue}
+let n=root,path=[];while(true){path.push(n.v);if(v===n.v){frames.push({t:clone(root),m:`${v} already exists – duplicates are ignored.`,path:[...path],nw:null});break}
+const left=v<n.v;frames.push({t:clone(root),m:`Insert ${v}: compare with ${n.v} → ${v} ${left?"<":">"} ${n.v}, go ${left?"left":"right"}.`,path:[...path],nw:null});
+const nx=left?n.l:n.r;if(!nx){const c={v};left?n.l=c:n.r=c;frames.push({t:clone(root),m:`Empty spot found – ${v} becomes the ${left?"left":"right"} child of ${n.v}.`,path:[],nw:v});break}n=nx;}}
+go(0);}
+function layout(root){const pos={};let k=0,maxD=0;(function f(n,d){if(!n)return;f(n.l,d+1);pos[n.v]={x:k++,d};maxD=Math.max(maxD,d);f(n.r,d+1)})(root,0);return{pos,k,maxD};}
+function draw(){const fr=frames[i],st=$("stage");if(!fr.t){st.innerHTML='<svg width="300" height="60"></svg>'}else{const {pos,k,maxD}=layout(fr.t),S=48,W=Math.max(k*S+40,300),H=(maxD+1)*70+30;let e="",nd="";
+(function f(n){if(!n)return;const p=pos[n.v];for(const c of[n.l,n.r])if(c){const q=pos[c.v];e+=`<line x1="${p.x*S+40}" y1="${p.d*70+35}" x2="${q.x*S+40}" y2="${q.d*70+35}"/>`;f(c)}})(fr.t);
+for(const v in pos){const p=pos[v],c=fr.nw==v?"new":fr.path.includes(+v)?"path":"";nd+=`<g class="n ${c}"><circle cx="${p.x*S+40}" cy="${p.d*70+35}" r="20"/><text x="${p.x*S+40}" y="${p.d*70+35}">${v}</text></g>`;}
+st.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${e}${nd}</svg>`;}
+$("msg").textContent=fr.m;$("cnt").textContent=`Frame ${i}/${frames.length-1}`;
+if(i===frames.length-1&&fr.t){const out=[];(function f(n){if(!n)return;f(n.l);out.push(n.v);f(n.r)})(fr.t);const h=layout(fr.t).maxD+1;$("info").textContent=`Done. In-order traversal (sorted): ${out.join(", ")} · Height: ${h} · Nodes: ${out.length}`+(h===out.length&&out.length>2?" · This is a skewed tree: it behaves like a linked list, so search is O(n).":"")}
+else $("info").textContent="Tip: the in-order traversal of a BST is always sorted. Balanced trees give O(log n) insert and search; skewed trees degrade to O(n).";}
+function go(n){i=Math.max(0,Math.min(frames.length-1,n));draw()}function stop(){clearInterval(timer);timer=null;$("play").textContent="▶ Play"}
+function play(){if(timer)return stop();if(i>=frames.length-1)go(0);$("play").textContent="⏸ Pause";timer=setInterval(()=>{if(i>=frames.length-1)stop();else go(i+1)},1800-$("spd").value*300);}
+function parse(){return $("seq").value.split(/[\s,]+/).map(Number).filter(x=>Number.isFinite(x)).slice(0,20)}
+$("build").onclick=()=>{stop();build(parse())};document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{stop();$("seq").value=b.dataset.s;build(parse())});
+$("next").onclick=()=>{stop();go(i+1)};$("prev").onclick=()=>{stop();go(i-1)};$("reset").onclick=()=>{stop();go(0)};$("play").onclick=play;
+$("spd").onchange=()=>{if(timer){stop();play()}};build(parse());
+</script></body></html>
