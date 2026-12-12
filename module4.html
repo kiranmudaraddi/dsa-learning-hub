@@ -734,7 +734,23 @@ int search(node *root,int e)
     }
     return 0;
 }</code></pre>
-<p><b>Example:</b> postfix <code>23*54*+</code> gives (2 × 3) + (5 × 4) = 26. This is a postorder evaluation: children first, then the operator.</p></section>
+<p><b>Example:</b> postfix <code>23*54*+</code> gives (2 × 3) + (5 × 4) = 26. This is a postorder evaluation: children first, then the operator.</p>
+<h3>8.1 Interactive expression tree builder</h3>
+<p>Practise constructing an expression tree from postfix notation. Enter your own expression or select a sample, then use Play, Back and Next to follow the stack operations.</p>
+<div class="note">
+  <p><b>Build-only simulator</b></p>
+  <p><a href="expression-tree-build-only.html" target="_blank" rel="noopener">Open Expression Tree Builder in a new tab ↗</a></p>
+  <iframe src="expression-tree-build-only.html" title="Interactive expression tree builder" loading="lazy" style="display:block;width:100%;height:760px;border:1px solid var(--line);border-radius:12px;background:var(--card)"></iframe>
+</div>
+<h3>8.2 Interactive expression tree builder and evaluator</h3>
+<p>After constructing the tree, try numerical postfix expressions to see bottom-up evaluation. The simulator displays the intermediate stack, highlights the active node and shows the final infix, prefix and postfix expressions.</p>
+<div class="note">
+  <p><b>Build-and-evaluate simulator</b></p>
+  <p><a href="expression-tree.html" target="_blank" rel="noopener">Open Expression Tree Builder &amp; Evaluator in a new tab ↗</a></p>
+  <iframe src="expression-tree.html" title="Interactive expression tree builder and evaluator" loading="lazy" style="display:block;width:100%;height:780px;border:1px solid var(--line);border-radius:12px;background:var(--card)"></iframe>
+</div>
+
+</section>
 
 <section id="t9"><h2>9. Case study: real-world applications</h2>
 <div class="tw"><table><tr><th>Structure</th><th>Where it is used</th></tr>
