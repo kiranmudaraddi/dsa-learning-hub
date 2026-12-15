@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5 · Chapter 1: Graphs</title>
+<style>
+:root{--ink:#172033;--muted:#5c667a;--blue:#2457c5;--pale:#eef4ff;--line:#dbe2ee;--green:#16845b;--orange:#d97706}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f5f7fb;line-height:1.65}
+header{background:linear-gradient(125deg,#14264b,#2457c5);color:white;padding:42px 22px}
+.hero{max-width:1100px;margin:auto}header h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:0 0 12px}header p{max-width:780px;margin:0;color:#e4ecff}
+nav{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:10px 16px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;color:var(--blue);text-decoration:none;font-weight:700;margin:0 13px 0 0;font-size:.92rem}
+main{max-width:1100px;margin:26px auto;padding:0 18px 55px}
+section,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:24px;margin:18px 0;box-shadow:0 3px 14px #17203308}
+h2{color:#193d83;margin-top:0;border-bottom:2px solid #e8eef9;padding-bottom:9px}
+h3{color:#244b91;margin-bottom:6px}p{margin:8px 0 13px}.muted{color:var(--muted)}
+.callout{background:var(--pale);border-left:4px solid var(--blue);padding:12px 15px;border-radius:7px;margin:14px 0}
+.example{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}th{background:#edf2fb}
+code,pre{font-family:Consolas,monospace}code{background:#eef1f7;padding:2px 5px;border-radius:4px}pre{background:#172033;color:#edf3ff;padding:16px;border-radius:10px;overflow-x:auto;line-height:1.5}
+.graph-wrap{display:grid;grid-template-columns:minmax(250px,1fr) minmax(260px,1fr);gap:18px;align-items:center}
+svg{width:100%;height:auto;max-height:300px;background:#fbfcff;border:1px solid var(--line);border-radius:10px}
+.edge{stroke:#71809a;stroke-width:3}.node circle{fill:#eaf1ff;stroke:#2457c5;stroke-width:2.5}.node text{font-size:15px;font-weight:bold;fill:#18366f;text-anchor:middle;dominant-baseline:middle}
+.node.visited circle{fill:#c9f2df;stroke:#16845b}.node.current circle{fill:#ffe2b8;stroke:#d97706;stroke-width:4}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+button{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:#e8edf6;color:#20314f}button:disabled{opacity:.45;cursor:not-allowed}
+.output{background:#f5f8ff;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:46px}
+.pill{display:inline-block;background:#e8f1ff;color:#1e4ca5;padding:3px 9px;border-radius:20px;margin:3px;font-weight:bold}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:760px){.graph-wrap{grid-template-columns:1fr}section,.panel{padding:17px}table{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<h1>Module 5 · Chapter 1: Graphs</h1>
+<p>Graph terminology, adjacency matrix, adjacency list, and graph traversal using Breadth First Search (BFS) and Depth First Search (DFS) — with worked examples, algorithms, complexity analysis, and an interactive demonstration.</p>
+</div></header>
+<nav>
+<a href="#intro">Introduction</a><a href="#terms">Terminologies</a><a href="#matrix">Adjacency Matrix</a><a href="#list">Adjacency List</a><a href="#bfs">BFS</a><a href="#dfs">DFS</a><a href="#compare">Comparison</a><a href="#practice">Practice</a>
+</nav>
+<main>
+<section id="intro">
+<h2>1. Introduction to Graphs</h2>
+<p>A <b>graph</b> is a non-linear data structure made up of a set of <b>vertices</b> (also called nodes) and a set of <b>edges</b> that connect pairs of vertices.</p>
+<div class="callout"><b>Mathematical representation:</b> A graph is written as <b>G = (V, E)</b>, where V is the set of vertices and E is the set of edges.</div>
+<div class="example"><b>Example:</b> Let V = {A, B, C, D, E, F} and E = {AB, AC, BD, BE, CF, EF}. Each letter is a vertex, and each pair represents an undirected edge.</div>
+<div class="graph-wrap">
+<svg viewBox="0 0 500 280" role="img" aria-label="Example undirected graph with six vertices">
+<g class="edge"><line x1="80" y1="65" x2="215" y2="65"/><line x1="80" y1="65" x2="80" y2="205"/><line x1="215" y1="65" x2="350" y2="65"/><line x1="215" y1="65" x2="215" y2="205"/><line x1="80" y1="205" x2="350" y2="205"/><line x1="350" y1="65" x2="350" y2="205"/></g>
+<g class="node"><circle cx="80" cy="65" r="23"/><text x="80" y="65">A</text></g><g class="node"><circle cx="215" cy="65" r="23"/><text x="215" y="65">B</text></g><g class="node"><circle cx="350" cy="65" r="23"/><text x="350" y="65">D</text></g><g class="node"><circle cx="80" cy="205" r="23"/><text x="80" y="205">C</text></g><g class="node"><circle cx="215" cy="205" r="23"/><text x="215" y="205">E</text></g><g class="node"><circle cx="350" cy="205" r="23"/><text x="350" y="205">F</text></g>
+</svg>
+<div><h3>Where are graphs used?</h3><ul><li>Social networks: people and friendships</li><li>Road maps: places and roads</li><li>Computer networks: devices and connections</li><li>Web pages: pages and hyperlinks</li><li>Course prerequisites and project dependencies</li></ul></div>
+</div>
+</section>
+<section id="terms">
+<h2>2. Important Graph Terminologies</h2>
+<table><tr><th>Term</th><th>Meaning</th><th>Example / Note</th></tr>
+<tr><td>Vertex (Node)</td><td>A basic point or entity in a graph.</td><td>A, B, C are vertices.</td></tr>
+<tr><td>Edge</td><td>A connection between two vertices.</td><td>(A, B) connects A and B.</td></tr>
+<tr><td>Adjacent vertices</td><td>Two vertices directly connected by an edge.</td><td>A and B are adjacent.</td></tr>
+<tr><td>Degree</td><td>Number of edges incident on a vertex in an undirected graph.</td><td>Degree(A) = 2 if A connects to B and C.</td></tr>
+<tr><td>In-degree</td><td>Number of incoming edges to a vertex in a directed graph.</td><td>Two arrows entering X means in-degree(X)=2.</td></tr>
+<tr><td>Out-degree</td><td>Number of outgoing edges from a vertex in a directed graph.</td><td>Three arrows leaving X means out-degree(X)=3.</td></tr>
+<tr><td>Path</td><td>A sequence of vertices connected by edges.</td><td>A → B → E → F.</td></tr>
+<tr><td>Path length</td><td>Number of edges in a path.</td><td>A → B → E has length 2.</td></tr>
+<tr><td>Cycle</td><td>A path that starts and ends at the same vertex.</td><td>A → B → E → C → A, if all edges exist.</td></tr>
+<tr><td>Connected graph</td><td>An undirected graph in which every vertex can be reached from every other vertex.</td><td>The sample graph is connected.</td></tr>
+<tr><td>Weighted graph</td><td>A graph whose edges carry values or costs.</td><td>A road edge may have distance 12 km.</td></tr>
+<tr><td>Directed graph</td><td>Edges have a direction, represented by arrows.</td><td>A → B does not automatically mean B → A.</td></tr>
+<tr><td>Undirected graph</td><td>Edges have no direction.</td><td>A — B can be traversed both ways.</td></tr>
+<tr><td>Simple graph</td><td>A graph with no self-loops and no multiple edges between the same pair of vertices.</td><td>At most one edge between A and B.</td></tr>
+<tr><td>Subgraph</td><td>A graph formed using a subset of the vertices and edges of another graph.</td><td>A smaller portion of G.</td></tr>
+</table>
+<div class="callout"><b>Important formula:</b> In an undirected graph, the sum of the degrees of all vertices equals twice the number of edges: <b>Σ degree(v) = 2|E|</b>. Every edge contributes 1 to the degree of each endpoint.</div>
+</section>
+<section id="matrix">
+<h2>3. Adjacency Matrix Representation</h2>
+<p>An <b>adjacency matrix</b> is a two-dimensional array of size V × V, where V is the number of vertices. The cell at row i and column j indicates whether an edge exists from vertex i to vertex j.</p>
+<ul><li>For an unweighted graph: store <b>1</b> if an edge exists and <b>0</b> otherwise.</li><li>For a weighted graph: store the edge weight instead of 1 (and a suitable marker such as 0 or ∞ when no edge exists).</li><li>For an undirected graph, the matrix is symmetric across its main diagonal.</li></ul>
+<h3>Worked example</h3>
+<p>Consider V = {A, B, C, D} and E = {(A,B), (A,C), (B,D), (C,D)}.</p>
+<h3>Graph diagram</h3>
+<div class="example">
+  <svg viewBox="0 0 500 260" role="img" aria-label="Undirected graph with vertices A, B, C, D and edges A-B, A-C, B-D, and C-D">
+    <g class="edge">
+      <line x1="150" y1="65" x2="350" y2="65"/>
+      <line x1="150" y1="65" x2="150" y2="195"/>
+      <line x1="350" y1="65" x2="350" y2="195"/>
+      <line x1="150" y1="195" x2="350" y2="195"/>
+    </g>
+    <g class="node">
+      <circle cx="150" cy="65" r="25"/><text x="150" y="65">A</text>
+      <circle cx="350" cy="65" r="25"/><text x="350" y="65">B</text>
+      <circle cx="150" cy="195" r="25"/><text x="150" y="195">C</text>
+      <circle cx="350" cy="195" r="25"/><text x="350" y="195">D</text>
+    </g>
+  </svg>
+  <p class="muted"><b>Edges:</b> A — B, A — C, B — D, C — D. This is an undirected graph, so each edge can be traversed in both directions.</p>
+</div>
+<table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+<tr><th>A</th><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><th>B</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th>C</th><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><th>D</th><td>0</td><td>1</td><td>1</td><td>0</td></tr></table>
+<p><b>How to read it:</b> Matrix[A][B] = 1 means A is connected to B. Matrix[A][D] = 0 means there is no direct edge between A and D.</p>
+<h3>Advantages</h3><ul><li>Very simple to implement.</li><li>Checking whether an edge exists takes O(1) time.</li><li>Useful for dense graphs (graphs with many edges).</li></ul>
+<h3>Disadvantages</h3><ul><li>Requires O(V²) memory even when there are few edges.</li><li>Finding all neighbours of a vertex requires scanning an entire row: O(V).</li></ul>
+</section>
+<section id="list">
+<h2>4. Adjacency List Representation</h2>
+<p>An <b>adjacency list</b> stores, for every vertex, a list of all vertices directly connected to it. It is commonly implemented using an array or map of lists.</p>
+<h3>Worked example</h3>
+<p>For the same undirected graph, V = {A, B, C, D} and E = {(A,B), (A,C), (B,D), (C,D)}:</p>
+<pre>A : B → C
+B : A → D
+C : A → D
+D : B → C</pre>
+<p>Because the graph is undirected, each edge appears in the lists of both endpoints. In a directed graph, an edge u → v appears in u's list (out-neighbours) only.</p>
+<h3>Advantages</h3><ul><li>Space-efficient for sparse graphs.</li><li>Easy to visit all neighbours of a vertex.</li><li>Well suited to BFS and DFS.</li></ul>
+<h3>Disadvantages</h3><ul><li>Checking whether a particular edge exists may take O(degree(v)) time.</li><li>Implementation is slightly more involved than a matrix.</li></ul>
+</section>
+<section id="bfs">
+<h2>5. Graph Traversal — Breadth First Search (BFS)</h2>
+<p><b>Breadth First Search</b> is a graph traversal technique that explores vertices level by level. It visits the starting vertex first, then all its unvisited neighbours, then the neighbours of those vertices, and so on.</p>
+<div class="callout"><b>Key data structure: Queue (FIFO)</b> — First In, First Out. The vertex inserted first is removed first.</div>
+<h3>BFS algorithm (adjacency list)</h3>
+<pre> B F S(G, start):
+     create an empty queue Q
+     mark start as visited
+     enqueue(Q, start)
+
+     while Q is not empty:
+         u = dequeue(Q)
+         visit(u)
+
+         for each neighbour v of u:
+             if v is not visited:
+                 mark v as visited
+                 enqueue(Q, v)</pre>
+<p><b>Why mark visited when enqueuing?</b> It prevents the same vertex from being inserted into the queue multiple times when several vertices share that neighbour.</p>
+<h3>Step-by-step example</h3>
+<p>Use this undirected graph and start BFS at A. Neighbours are considered in alphabetical order.</p>
+<div class="graph-wrap">
+<svg viewBox="0 0 500 280" role="img" aria-label="Graph used for BFS and DFS example">
+<g class="edge"><line x1="80" y1="65" x2="215" y2="65"/><line x1="80" y1="65" x2="80" y2="205"/><line x1="215" y1="65" x2="350" y2="65"/><line x1="215" y1="65" x2="215" y2="205"/><line x1="80" y1="205" x2="350" y2="205"/><line x1="350" y1="65" x2="350" y2="205"/></g>
+<g class="node" id="bfsA"><circle cx="80" cy="65" r="23"/><text x="80" y="65">A</text></g><g class="node" id="bfsB"><circle cx="215" cy="65" r="23"/><text x="215" y="65">B</text></g><g class="node" id="bfsD"><circle cx="350" cy="65" r="23"/><text x="350" y="65">D</text></g><g class="node" id="bfsC"><circle cx="80" cy="205" r="23"/><text x="80" y="205">C</text></g><g class="node" id="bfsE"><circle cx="215" cy="205" r="23"/><text x="215" y="205">E</text></g><g class="node" id="bfsF"><circle cx="350" cy="205" r="23"/><text x="350" y="205">F</text></g>
+</svg>
+<div><b>Adjacency list for this example</b><pre>A: B, C
+B: A, D, E
+C: A, E
+D: B, F
+E: B, C, F
+F: D, E</pre><p class="muted">This graph is undirected. The traversal order depends on the order in which neighbours are considered.</p></div>
+</div>
+<div class="controls"><button onclick="runBFS()">Run BFS</button><button class="secondary" onclick="nextBFS()">Next step</button><button class="secondary" onclick="resetBFS()">Reset</button></div>
+<div class="output" id="bfsOutput" aria-live="polite">Press <b>Run BFS</b> to see the queue and traversal order.</div>
+<h3>Manual BFS trace</h3>
+<table><tr><th>Step</th><th>Action</th><th>Queue after action</th><th>Visited / output</th></tr>
+<tr><td>1</td><td>Start at A; enqueue A</td><td>[A]</td><td>A discovered</td></tr>
+<tr><td>2</td><td>Remove A; add B, C</td><td>[B, C]</td><td>A</td></tr>
+<tr><td>3</td><td>Remove B; add D, E</td><td>[C, D, E]</td><td>A, B</td></tr>
+<tr><td>4</td><td>Remove C; E is already discovered</td><td>[D, E]</td><td>A, B, C</td></tr>
+<tr><td>5</td><td>Remove D; add F</td><td>[E, F]</td><td>A, B, C, D</td></tr>
+<tr><td>6</td><td>Remove E; F is already discovered</td><td>[F]</td><td>A, B, C, D, E</td></tr>
+<tr><td>7</td><td>Remove F</td><td>[]</td><td>A, B, C, D, E, F</td></tr></table>
+<div class="callout"><b>BFS traversal order:</b> A → B → C → D → E → F. BFS can find the shortest path in terms of number of edges in an unweighted graph.</div>
+<h3>BFS complexity</h3><p>Using an adjacency list, each vertex is enqueued/dequeued at most once and each edge is examined a constant number of times.</p>
+<table><tr><th>Representation</th><th>Time complexity</th><th>Space complexity</th></tr><tr><td>Adjacency list</td><td>O(V + E)</td><td>O(V + E) for graph storage; O(V) auxiliary queue/visited space</td></tr><tr><td>Adjacency matrix</td><td>O(V²)</td><td>O(V²) for graph storage; O(V) auxiliary space</td></tr></table>
+</section>
+<section id="dfs">
+<h2>6. Depth First Search (DFS)</h2>
+<p><b>Depth First Search</b> explores as far as possible along one path before backtracking. It visits a neighbour, then one of that neighbour's unvisited neighbours, continuing deeper until it cannot proceed.</p>
+<div class="callout"><b>Key data structure: Stack (LIFO)</b> — Last In, First Out. DFS can be implemented using recursion (the program call stack) or an explicit stack.</div>
+<h3>Recursive DFS algorithm</h3>
+<pre> D F S(G, u):
+     mark u as visited
+     visit(u)
+
+     for each neighbour v of u:
+         if v is not visited:
+             D F S(G, v)</pre>
+<h3>Step-by-step example</h3>
+<p>Use the same graph, start at A, and consider neighbours in alphabetical order. DFS follows A → B → D → F → E → C, then backtracks as needed.</p>
+<div class="controls"><button onclick="runDFS()">Run DFS</button><button class="secondary" onclick="nextDFS()">Next step</button><button class="secondary" onclick="resetDFS()">Reset</button></div>
+<div class="output" id="dfsOutput" aria-live="polite">Press <b>Run DFS</b> to see the recursive traversal.</div>
+<h3>DFS trace (recursive)</h3>
+<table><tr><th>Step</th><th>Current vertex</th><th>What happens</th></tr>
+<tr><td>1</td><td>A</td><td>Visit A; go to first unvisited neighbour B.</td></tr>
+<tr><td>2</td><td>B</td><td>Visit B; go to D.</td></tr>
+<tr><td>3</td><td>D</td><td>Visit D; go to F.</td></tr>
+<tr><td>4</td><td>F</td><td>Visit F; go to E.</td></tr>
+<tr><td>5</td><td>E</td><td>Visit E; go to C.</td></tr>
+<tr><td>6</td><td>C</td><td>Visit C; all neighbours are already visited; backtrack.</td></tr>
+<tr><td>7</td><td>E, F, D, B, A</td><td>Backtrack through completed calls; traversal ends.</td></tr></table>
+<div class="callout"><b>DFS traversal order:</b> A → B → D → F → E → C. A different neighbour ordering can produce a different valid DFS order.</div>
+<h3>DFS complexity</h3>
+<table><tr><th>Representation</th><th>Time complexity</th><th>Auxiliary space</th></tr><tr><td>Adjacency list</td><td>O(V + E)</td><td>O(V) for visited and recursion/stack</td></tr><tr><td>Adjacency matrix</td><td>O(V²)</td><td>O(V) auxiliary space</td></tr></table>
+</section>
+<section id="compare">
+<h2>7. BFS vs DFS — Comparison</h2>
+<table><tr><th>Feature</th><th>BFS</th><th>DFS</th></tr>
+<tr><td>Full form</td><td>Breadth First Search</td><td>Depth First Search</td></tr>
+<tr><td>Exploration</td><td>Level by level</td><td>Depth-wise, then backtracks</td></tr>
+<tr><td>Main data structure</td><td>Queue (FIFO)</td><td>Stack (LIFO) or recursion</td></tr>
+<tr><td>Shortest path</td><td>Finds shortest path by edge count in an unweighted graph</td><td>Does not generally guarantee shortest path</td></tr>
+<tr><td>Common uses</td><td>Unweighted shortest paths, level-order exploration, reachability</td><td>Cycle detection, connected components, topological sorting (DAG), maze exploration</td></tr>
+<tr><td>Adjacency-list time</td><td>O(V + E)</td><td>O(V + E)</td></tr></table>
+</section>
+<section id="practice">
+<h2>8. Important Exam Points and Practice Questions</h2>
+<h3>Quick revision</h3>
+<ul><li>Graph: G = (V, E).</li><li>Adjacency matrix: V × V array; edge lookup is O(1).</li><li>Adjacency list: list of neighbours for each vertex; space-efficient for sparse graphs.</li><li>BFS uses a queue and explores level by level.</li><li>DFS uses a stack/recursion and explores depth-wise.</li><li>With adjacency lists, BFS and DFS both take O(V + E).</li><li>For disconnected graphs, start a traversal from each unvisited vertex to cover every component.</li></ul>
+<h3>Practice questions</h3>
+<ol>
+<li>Define a graph. Explain any five graph terminologies with examples.</li>
+<li>Represent a graph with five vertices using an adjacency matrix and an adjacency list.</li>
+<li>Convert a given adjacency matrix into an adjacency list.</li>
+<li>Explain BFS with an algorithm and trace it for a sample graph.</li>
+<li>Explain DFS with a recursive algorithm and trace it for a sample graph.</li>
+<li>Compare BFS and DFS.</li>
+<li>State the time and space complexities of BFS and DFS using adjacency matrix and adjacency list representations.</li>
+<li>Why is a queue used in BFS and a stack used in DFS?</li>
+</ol>
+<h3>Short self-check</h3>
+<p><b>1.</b> Which data structure is used by BFS?</p><p class="muted">Answer: Queue.</p>
+<p><b>2.</b> Which representation is usually better for a sparse graph?</p><p class="muted">Answer: Adjacency list.</p>
+<p><b>3.</b> Does BFS find a shortest path in an unweighted graph?</p><p class="muted">Answer: Yes, in terms of number of edges.</p>
+<p><b>4.</b> What is the time complexity of DFS using an adjacency list?</p><p class="muted">Answer: O(V + E).</p>
+</section>
+<footer>Data Structures and Algorithms • Graphs • Learning notes with examples</footer>
+</main>
+<script>
+const adj={A:['B','C'],B:['A','D','E'],C:['A','E'],D:['B','F'],E:['B','C','F'],F:['D','E']};
+const bfsSteps=[
+{out:'A',q:['B','C'],msg:'Visit A. Discover and enqueue B and C.'},
+{out:'A, B',q:['C','D','E'],msg:'Dequeue B. A is already visited; discover D and E.'},
+{out:'A, B, C',q:['D','E'],msg:'Dequeue C. A is visited and E has already been discovered.'},
+{out:'A, B, C, D',q:['E','F'],msg:'Dequeue D. B is visited; discover F.'},
+{out:'A, B, C, D, E',q:['F'],msg:'Dequeue E. B and C are visited; F has already been discovered.'},
+{out:'A, B, C, D, E, F',q:[],msg:'Dequeue F. All vertices have been visited; the queue is empty.'}
+];
+const dfsOrder=['A','B','D','F','E','C'];
+let bi=-1,di=-1;
+function clearNodes(prefix){['A','B','C','D','E','F'].forEach(v=>{let n=document.getElementById(prefix+v);if(n)n.setAttribute('class','node')})}
+function showBFS(){clearNodes('bfs');let visited=bfsSteps.slice(0,bi+1).map(s=>s.out.split(', ').pop());visited.forEach(v=>document.getElementById('bfs'+v).setAttribute('class','node visited'));if(bi>=0)document.getElementById('bfs'+visited[visited.length-1]).setAttribute('class','node current');let s=bfsSteps[bi];document.getElementById('bfsOutput').innerHTML=bi<0?'Ready. Start at A.':`<b>Step ${bi+1}:</b> ${s.msg}<br><b>Queue:</b> ${s.q.length?s.q.join(' → '):'(empty)'}<br><b>Traversal:</b> ${s.out}`;}
+function nextBFS(){if(bi<bfsSteps.length-1)bi++;showBFS()}
+function runBFS(){bi=-1;nextBFS()}
+function resetBFS(){bi=-1;showBFS()}
+function showDFS(){clearNodes('bfs');let seen=dfsOrder.slice(0,di+1);seen.forEach(v=>document.getElementById('bfs'+v).setAttribute('class','node visited'));if(di>=0)document.getElementById('bfs'+dfsOrder[di]).setAttribute('class','node current');document.getElementById('dfsOutput').innerHTML=di<0?'Ready. Start recursive DFS at A.':`<b>Step ${di+1}:</b> Visit <b>${dfsOrder[di]}</b>${di<dfsOrder.length-1?`; proceed to ${dfsOrder[di+1]} (the next unvisited neighbour along this traversal).`:'; all vertices are visited. Backtrack to finish.'}<br><b>Traversal so far:</b> ${seen.join(' → ')}`;}
+function nextDFS(){if(di<dfsOrder.length-1)di++;showDFS()}
+function runDFS(){di=-1;nextDFS()}
+function resetDFS(){di=-1;showDFS()}
+</script>
+</body>
+</html>
