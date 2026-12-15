@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5 · Chapter 2: Hashing</title>
+<style>
+:root{--ink:#172554;--blue:#2563eb;--cyan:#0891b2;--paper:#f5f8ff;--card:#fff;--muted:#526078;--line:#dbe4f0;--green:#15803d;--orange:#c2410c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:#1e293b;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#172554,#1d4ed8 65%,#0891b2);color:white;padding:48px 20px 38px}
+.hero{max-width:1100px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;opacity:.85}
+h1{font-size:clamp(2.2rem,6vw,3.7rem);line-height:1.1;margin:10px 0}.hero p{max-width:760px;color:#e0edff;font-size:1.08rem;margin:14px 0 0}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 16px #1725540c}
+.navinner{max-width:1100px;margin:auto;padding:10px 16px;display:flex;gap:8px;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:650;font-size:.88rem;padding:7px 11px;border-radius:9px}
+nav a:hover{background:#eaf1ff;color:var(--blue)}
+main{max-width:1100px;margin:28px auto;padding:0 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,32px);margin:20px 0;box-shadow:0 8px 24px #17255408;scroll-margin-top:76px}
+h2{color:var(--ink);font-size:1.65rem;margin:0 0 14px;line-height:1.25}
+h3{color:#1d4ed8;font-size:1.15rem;margin:24px 0 8px}
+p{margin:9px 0}.muted{color:var(--muted)}.lead{font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:#f8faff;border:1px solid var(--line);border-radius:13px;padding:16px}
+.card h3{margin:0 0 7px}.callout{border-left:4px solid var(--blue);background:#eff6ff;padding:13px 16px;border-radius:8px;margin:14px 0}
+.good{border-left-color:var(--green);background:#f0fdf4}.warn{border-left-color:var(--orange);background:#fff7ed}
+code,.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef2ff;color:#1e40af;padding:3px 7px;border-radius:6px}
+.formula{display:block;padding:13px 16px;margin:12px 0;font-size:1.02rem;overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:13px 0;font-size:.94rem}
+th,td{padding:10px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eaf1ff;color:var(--ink)}tr:nth-child(even) td{background:#fafcff}
+.diagram{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#f8faff;border:1px dashed #b8c9e6;border-radius:14px;padding:18px;margin:16px 0}
+.node{padding:11px 14px;border:2px solid #93b4f5;background:#fff;border-radius:10px;text-align:center;font-weight:700;min-width:80px}
+.arrow{font-size:1.5rem;color:#64748b}.bucket{border:2px solid #60a5fa;border-radius:9px;padding:8px 12px;background:#eff6ff;font-weight:700}
+.hash-table{display:grid;grid-template-columns:repeat(5,minmax(50px,1fr));gap:6px;margin:14px 0}
+.hash-cell{border:1px solid #b8c9e6;border-radius:8px;text-align:center;background:white;overflow:hidden}
+.hash-cell b{display:block;background:#eaf1ff;padding:4px}.hash-cell span{display:block;padding:9px 3px;min-height:42px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+label{display:block;font-weight:650;font-size:.9rem;margin-bottom:4px}
+input,select,button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px}
+button{background:var(--blue);color:white;border:0;font-weight:700;cursor:pointer}
+button:hover{background:#1d4ed8}button.secondary{background:#e2e8f0;color:#172554}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;margin-top:12px;min-height:48px}
+.steps{counter-reset:step;list-style:none;padding:0}.steps li{counter-increment:step;padding:9px 0 9px 42px;position:relative}.steps li:before{content:counter(step);position:absolute;left:0;top:8px;background:#dbeafe;color:#1d4ed8;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.quiz-q{padding:14px 0;border-bottom:1px solid var(--line)}.quiz-q p{font-weight:700}.quiz-q label{font-weight:400;display:block;margin:6px 0}
+footer{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:600px){header{padding:36px 18px}section{border-radius:13px}table{font-size:.84rem}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="eyebrow">Data Structures and Algorithms</div><h1>Module 5 · Chapter 2: Hashing</h1><p>Understand hash tables, hashing functions, collision handling techniques, and static and dynamic hashing through clear explanations, worked examples, diagrams, and interactive demonstrations.</p></div></header>
+<nav><div class="navinner">
+<a href="#intro">Introduction</a><a href="#table">Hash Table</a><a href="#functions">Hash Functions</a><a href="#collision">Collisions</a><a href="#static">Static Hashing</a><a href="#dynamic">Dynamic Hashing</a><a href="#complexity">Complexity</a><a href="#practice">Practice</a>
+</div></nav>
+<main>
+<section id="intro"><h2>1. Introduction to Hashing</h2>
+<p class="lead"><b>Hashing</b> is a technique used to store and retrieve data efficiently. It uses a hash function to transform a key into an index in a data structure called a <b>hash table</b>.</p>
+<div class="diagram"><div class="node">Key<br><small>e.g. 25</small></div><div class="arrow">→</div><div class="node">Hash Function<br><small>h(k) = k % 10</small></div><div class="arrow">→</div><div class="node">Index<br><small>5</small></div><div class="arrow">→</div><div class="node">Hash Table</div></div>
+<div class="grid"><div class="card"><h3>Fast searching</h3><p>Find a record using its calculated index instead of checking every element.</p></div><div class="card"><h3>Fast insertion</h3><p>Calculate the target location and insert the key, subject to collision handling.</p></div><div class="card"><h3>Fast deletion</h3><p>Locate and remove an item using its key.</p></div></div>
+<div class="callout"><b>Important:</b> Average-case search, insertion, and deletion can be O(1). Their worst-case time can be O(n), depending on collisions and the implementation.</div>
+</section>
+
+<section id="table"><h2>2. Hash Table and Its Organization</h2>
+<p>A <b>hash table</b> is an array-like data structure in which records are stored at positions calculated by a hash function. Each position is commonly called a slot or bucket.</p>
+<h3>Worked example: Organizing a hash table</h3>
+<p>Assume a table of size 10 and the hash function <code>h(k) = k % 10</code>. Insert keys 25, 32, 45, 18, and 27.</p>
+<table><thead><tr><th>Key</th><th>Calculation</th><th>Index</th></tr></thead><tbody>
+<tr><td>25</td><td>25 % 10</td><td>5</td></tr><tr><td>32</td><td>32 % 10</td><td>2</td></tr><tr><td>45</td><td>45 % 10</td><td>5</td></tr><tr><td>18</td><td>18 % 10</td><td>8</td></tr><tr><td>27</td><td>27 % 10</td><td>7</td></tr></tbody></table>
+<p>The keys 25 and 45 both map to index 5. This is a <b>collision</b>; a collision handling method is needed.</p>
+<div class="hash-table" aria-label="Illustrative hash table"><div class="hash-cell"><b>0</b><span>—</span></div><div class="hash-cell"><b>1</b><span>—</span></div><div class="hash-cell"><b>2</b><span>32</span></div><div class="hash-cell"><b>3</b><span>—</span></div><div class="hash-cell"><b>4</b><span>—</span></div><div class="hash-cell"><b>5</b><span>25, 45*</span></div><div class="hash-cell"><b>6</b><span>—</span></div><div class="hash-cell"><b>7</b><span>27</span></div><div class="hash-cell"><b>8</b><span>18</span></div><div class="hash-cell"><b>9</b><span>—</span></div></div>
+<p class="muted">*Index 5 shows both keys conceptually; the actual storage arrangement depends on the collision handling technique.</p>
+</section>
+
+<section id="functions"><h2>3. Hashing Functions</h2>
+<p>A <b>hash function</b> maps a key to a valid table index, usually in the range 0 to m − 1, where m is the table size.</p>
+<h3>3.1 Division method</h3><p>Divide the key by the table size and use the remainder.</p><span class="formula">h(k) = k mod m</span><p>Example: for k = 123 and m = 10, h(123) = 123 mod 10 = <b>3</b>.</p>
+<h3>3.2 Multiplication method</h3><p>Multiply the key by a constant A between 0 and 1. Take the fractional part, multiply by table size m, and take the floor.</p><span class="formula">h(k) = floor(m × fractional_part(k × A))</span><p>Here, <code>m</code> is the table size and <code>A</code> is a chosen constant between 0 and 1.</p>
+<h3>3.3 Mid-square method</h3><ol class="steps"><li>Square the given key.</li><li>Select one or more middle digits from the square.</li><li>Use the selected digits as the hash address, adjusted to the table range if required.</li></ol>
+<p><b>Example:</b> Key = 44. Then 44² = 1936. Select the middle two digits, 93. For a table with at least 94 slots, the address is 93.</p>
+<h3>3.4 Folding method</h3><ol class="steps"><li>Divide the key into groups of equal size.</li><li>Add the groups.</li><li>Reduce the sum to the valid table range.</li></ol>
+<p><b>Example:</b> Key 123456 → 12 + 34 + 56 = 102. For a table size of 100, 102 mod 100 = <b>2</b>.</p>
+<div class="callout good"><b>A good hash function</b> should be fast to compute and distribute keys as uniformly as possible across the table, reducing collisions.</div>
+<h3>Try a division hash function</h3><div class="controls"><div><label for="keyInput">Enter a key</label><input id="keyInput" type="number" value="123"></div><div><label for="sizeInput">Table size</label><input id="sizeInput" type="number" min="1" value="10"></div><button onclick="calculateHash()">Calculate index</button></div><div class="result" id="hashResult" aria-live="polite">For key 123 and table size 10, the index is 3.</div>
+</section>
+
+<section id="collision"><h2>4. Collision and Collision Handling Techniques</h2>
+<p>A <b>collision</b> occurs when two or more different keys produce the same hash table index.</p>
+<p>For <code>h(k) = k % 10</code>: h(25) = 5, h(35) = 5, and h(45) = 5. All three keys map to index 5.</p>
+<h3>4.1 Separate chaining</h3><p>In separate chaining, each table slot points to a linked list (or another collection) containing all keys mapped to that index.</p>
+<div class="diagram"><div class="node">Index 5</div><div class="arrow">→</div><div class="bucket">25</div><div class="arrow">→</div><div class="bucket">35</div><div class="arrow">→</div><div class="bucket">45</div></div>
+<p><b>Advantages:</b> straightforward collision handling, flexible number of keys per bucket, and convenient deletion.</p><p><b>Disadvantages:</b> extra memory for links and potentially long chains when many keys collide.</p>
+<h3>4.2 Open addressing</h3><p>In open addressing, all keys are stored directly in the hash table array. If the calculated slot is occupied, the algorithm probes other slots until it finds an available position.</p>
+<h3>A. Linear probing</h3><span class="formula">h(k, i) = (h(k) + i) mod m</span><p>Check the next slot sequentially when a collision occurs.</p>
+<p><b>Example:</b> Table size 10; keys 25, 35, 45; h(k) = k % 10.</p><ul><li>25 → index 5</li><li>35 → index 5 occupied; place at index 6</li><li>45 → indices 5 and 6 occupied; place at index 7</li></ul>
+<div class="hash-table"><div class="hash-cell"><b>0</b><span>—</span></div><div class="hash-cell"><b>1</b><span>—</span></div><div class="hash-cell"><b>2</b><span>—</span></div><div class="hash-cell"><b>3</b><span>—</span></div><div class="hash-cell"><b>4</b><span>—</span></div><div class="hash-cell"><b>5</b><span>25</span></div><div class="hash-cell"><b>6</b><span>35</span></div><div class="hash-cell"><b>7</b><span>45</span></div><div class="hash-cell"><b>8</b><span>—</span></div><div class="hash-cell"><b>9</b><span>—</span></div></div>
+<p><b>Limitation:</b> Linear probing can cause primary clustering, where long groups of occupied slots form.</p>
+<h3>B. Quadratic probing</h3><span class="formula">h(k, i) = (h(k) + i²) mod m</span><p>Instead of checking consecutive positions, use square increments.</p>
+<p><b>Example:</b> Table size 10; keys 25, 35, 45. The initial index is 5 for all.</p><ul><li>25 → index 5</li><li>35 → i = 1: (5 + 1²) % 10 = 6</li><li>45 → i = 1 gives 6 (occupied); i = 2: (5 + 2²) % 10 = 9</li></ul>
+<p><b>Limitation:</b> Depending on table size and probing design, some slots may not be visited. Secondary clustering can also occur.</p>
+<h3>C. Double hashing</h3><span class="formula">h(k, i) = (h₁(k) + i × h₂(k)) mod m</span><p>Double hashing uses a second hash function to determine the step size for probing.</p>
+<p>Example functions: <code>h₁(k) = k % 10</code> and <code>h₂(k) = 7 − (k % 7)</code>. The second function gives the interval between successive probes. Choose functions and a table size so the probe sequence can reach all required slots.</p>
+<table><tr><th>Technique</th><th>How it handles collision</th><th>Main point</th></tr><tr><td>Separate chaining</td><td>Stores colliding keys in a linked list or bucket collection</td><td>Multiple keys per slot</td></tr><tr><td>Linear probing</td><td>Checks consecutive slots</td><td>Simple, but primary clustering</td></tr><tr><td>Quadratic probing</td><td>Checks slots using square increments</td><td>Reduces primary clustering</td></tr><tr><td>Double hashing</td><td>Uses a second hash function for the step size</td><td>Often reduces clustering</td></tr></table>
+<h3>Interactive linear probing demonstration</h3><p>Insert the keys 25, 35, and 45 into a table of size 10 using linear probing.</p><button onclick="runLinear()">Show insertion step by step</button><div class="result" id="linearResult" aria-live="polite">Click the button to see how collisions are resolved.</div>
+</section>
+
+<section id="static"><h2>5. Static Hashing</h2>
+<p><b>Static hashing</b> uses a hash table with a fixed number of slots or buckets. The table size does not automatically change as records are inserted or deleted.</p>
+<h3>Example</h3><p>Suppose a hash table has 10 slots and uses <code>h(k) = k % 10</code>. The table continues to have 10 slots even when the number of stored records changes. Collisions and overflow must be handled using an appropriate method.</p>
+<div class="diagram"><div class="node">Fixed table</div><div class="arrow">→</div><div class="bucket">0</div><div class="bucket">1</div><div class="bucket">2</div><div class="bucket">...</div><div class="bucket">9</div></div>
+<p><b>Advantages:</b> simple implementation, predictable structure, and suitable when the number of records is relatively stable.</p><p><b>Disadvantages:</b> fixed capacity, possible overflow, and performance may deteriorate as the table becomes crowded.</p>
+</section>
+
+<section id="dynamic"><h2>6. Dynamic Hashing</h2>
+<p><b>Dynamic hashing</b> allows the hash structure to expand (and, in some methods, contract) as the number of records changes. It is useful when the amount of data is not known in advance.</p>
+<h3>How it works</h3><ol class="steps"><li>Records are inserted into buckets.</li><li>When a bucket overflows or a load threshold is reached, the hash structure is expanded or reorganized.</li><li>Some records are redistributed according to the updated hashing structure.</li><li>Further insertions continue using the expanded structure.</li></ol>
+<div class="diagram"><div class="node">Initial buckets<br>0 · 1 · 2 · 3</div><div class="arrow">→</div><div class="node">Bucket overflow</div><div class="arrow">→</div><div class="node">Split / expand</div><div class="arrow">→</div><div class="node">Redistributed<br>buckets</div></div>
+<h3>6.1 Extendible hashing</h3><ul><li>Uses a directory containing pointers to buckets.</li><li>Uses <b>global depth</b> and <b>local depth</b> to manage the directory and buckets.</li><li>When a bucket overflows, it may be split.</li><li>The directory may double in size when required.</li></ul>
+<h3>6.2 Linear hashing</h3><ul><li>Expands the hash file gradually by splitting buckets in a defined order.</li><li>Does not require a directory like extendible hashing.</li><li>Uses a split pointer and a sequence of hash functions or levels.</li><li>Supports incremental growth.</li></ul>
+<p><b>Advantages:</b> accommodates growing datasets and helps manage bucket overflow.</p><p><b>Disadvantages:</b> more complex than static hashing; splitting and redistribution introduce overhead.</p>
+</section>
+
+<section id="complexity"><h2>7. Static Hashing vs Dynamic Hashing</h2>
+<table><thead><tr><th>Feature</th><th>Static Hashing</th><th>Dynamic Hashing</th></tr></thead><tbody>
+<tr><td>Table structure</td><td>Fixed size</td><td>Can expand or reorganize</td></tr><tr><td>Storage capacity</td><td>Predetermined</td><td>Adjusts as data grows</td></tr><tr><td>Overflow</td><td>Handled within the fixed structure</td><td>May trigger bucket splitting or expansion</td></tr><tr><td>Complexity</td><td>Generally simpler</td><td>Generally more complex</td></tr><tr><td>Flexibility</td><td>Lower</td><td>Higher</td></tr><tr><td>Suitable for</td><td>Stable, predictable datasets</td><td>Growing or changing datasets</td></tr></tbody></table>
+<h2 id="time">8. Time Complexity of Hashing</h2>
+<table><tr><th>Operation</th><th>Average case</th><th>Worst case</th></tr><tr><td>Search</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Insertion</td><td>O(1)</td><td>O(n)</td></tr><tr><td>Deletion</td><td>O(1)</td><td>O(n)</td></tr></table>
+<p class="muted">These are typical bounds for hash tables. Actual performance depends on the hash function, load factor, collision strategy, and resizing policy.</p>
+<h3>Load factor</h3><span class="formula">Load factor (α) = Number of stored keys / Number of table slots</span><p>A higher load factor generally means more collisions or probing. Implementations often resize or reorganize the table when a chosen threshold is reached.</p>
+<h3>Applications of hashing</h3><div class="grid"><div class="card">Database indexing</div><div class="card">Password verification (using cryptographic hash functions)</div><div class="card">Caching systems</div><div class="card">Symbol tables in compilers</div><div class="card">File lookup systems</div><div class="card">Duplicate detection</div><div class="card">Dictionaries and sets</div></div>
+</section>
+
+<section id="practice"><h2>9. Worked Numerical Problem</h2>
+<p>Consider a hash table of size 10. Insert keys <b>23, 43, 13, 27, 37</b> using <code>h(k) = k % 10</code>.</p>
+<details><summary>Show the linear probing solution</summary><ol><li>23 % 10 = 3 → place 23 at index 3.</li><li>43 % 10 = 3 → index 3 occupied; place 43 at index 4.</li><li>13 % 10 = 3 → indices 3 and 4 occupied; place 13 at index 5.</li><li>27 % 10 = 7 → place 27 at index 7.</li><li>37 % 10 = 7 → index 7 occupied; place 37 at index 8.</li></ol><div class="hash-table"><div class="hash-cell"><b>0</b><span>—</span></div><div class="hash-cell"><b>1</b><span>—</span></div><div class="hash-cell"><b>2</b><span>—</span></div><div class="hash-cell"><b>3</b><span>23</span></div><div class="hash-cell"><b>4</b><span>43</span></div><div class="hash-cell"><b>5</b><span>13</span></div><div class="hash-cell"><b>6</b><span>—</span></div><div class="hash-cell"><b>7</b><span>27</span></div><div class="hash-cell"><b>8</b><span>37</span></div><div class="hash-cell"><b>9</b><span>—</span></div></div></details>
+<details><summary>Show the separate chaining solution</summary><p>Index 3 contains the chain 23 → 43 → 13. Index 7 contains the chain 27 → 37. All other indices are empty.</p><div class="diagram"><div class="node">Index 3</div><div class="arrow">→</div><div class="bucket">23</div><div class="arrow">→</div><div class="bucket">43</div><div class="arrow">→</div><div class="bucket">13</div></div><div class="diagram"><div class="node">Index 7</div><div class="arrow">→</div><div class="bucket">27</div><div class="arrow">→</div><div class="bucket">37</div></div></details>
+<h2>10. Quick Revision</h2><ul><li>Hashing maps a key to an index.</li><li>A hash table stores records using hash addresses.</li><li>A hash function determines the storage location.</li><li>A collision occurs when keys map to the same index.</li><li>Separate chaining stores colliding keys in a bucket or linked list.</li><li>Linear probing checks consecutive positions.</li><li>Quadratic probing uses square increments.</li><li>Double hashing uses a second hash function.</li><li>Static hashing uses a fixed-size structure.</li><li>Dynamic hashing adjusts the structure as data grows.</li></ul>
+<h2>11. Practice Questions</h2><ol><li>Define hashing and explain its advantages.</li><li>What is a hash table? Explain its organization.</li><li>Explain the division method with an example.</li><li>Explain the multiplication, mid-square, and folding methods.</li><li>What is a collision? Why does it occur?</li><li>Explain separate chaining with a diagram.</li><li>Explain linear probing with a suitable example.</li><li>Differentiate between linear probing and quadratic probing.</li><li>Explain double hashing with its formula.</li><li>What is static hashing? State its advantages and disadvantages.</li><li>Explain dynamic hashing.</li><li>Differentiate between static and dynamic hashing.</li><li>Explain extendible hashing and linear hashing.</li></ol>
+<h2>12. Self-Assessment Quiz</h2>
+<div class="quiz-q"><p>1. What is the main purpose of a hash function?</p><label><input type="radio" name="q1" value="a"> Sort all keys</label><label><input type="radio" name="q1" value="b"> Map a key to a table index</label><label><input type="radio" name="q1" value="c"> Delete duplicate keys</label></div>
+<div class="quiz-q"><p>2. When does a collision occur?</p><label><input type="radio" name="q2" value="a"> When two keys map to the same index</label><label><input type="radio" name="q2" value="b"> When the table is empty</label><label><input type="radio" name="q2" value="c"> When a key is deleted</label></div>
+<div class="quiz-q"><p>3. Which technique uses a linked list at each table index?</p><label><input type="radio" name="q3" value="a"> Linear probing</label><label><input type="radio" name="q3" value="b"> Double hashing</label><label><input type="radio" name="q3" value="c"> Separate chaining</label></div>
+<div class="quiz-q"><p>4. Which technique uses a second hash function?</p><label><input type="radio" name="q4" value="a"> Mid-square</label><label><input type="radio" name="q4" value="b"> Double hashing</label><label><input type="radio" name="q4" value="c"> Folding</label></div>
+<div class="quiz-q"><p>5. Which hashing structure can grow as records increase?</p><label><input type="radio" name="q5" value="a"> Dynamic hashing</label><label><input type="radio" name="q5" value="b"> Static hashing</label><label><input type="radio" name="q5" value="c"> Linear probing only</label></div>
+<button onclick="checkQuiz()">Check answers</button> <button class="secondary" onclick="resetQuiz()">Reset quiz</button><div class="result" id="quizResult" aria-live="polite">Answer all five questions and click Check answers.</div>
+</section>
+<footer><b>DSA Learning Hub</b><br>Hashing – Data Structures and Algorithms</footer>
+</main>
+<script>
+function calculateHash(){
+ const k=Number(document.getElementById('keyInput').value),m=Number(document.getElementById('sizeInput').value),out=document.getElementById('hashResult');
+ if(!Number.isInteger(k)||!Number.isInteger(m)||m<1){out.textContent='Please enter an integer key and a positive integer table size.';return;}
+ out.textContent=`h(${k}) = ${k} mod ${m} = ${((k%m)+m)%m}. The hash table index is ${((k%m)+m)%m}.`;
+}
+function runLinear(){
+ const keys=[25,35,45],m=10,table=Array(m).fill(null),log=[];
+ keys.forEach(k=>{let i=((k%m)+m)%m,start=i,probes=0;while(table[i]!==null&&probes<m){log.push(`Key ${k}: index ${i} is occupied by ${table[i]}; check the next slot.`);i=(i+1)%m;probes++;}if(probes===m){log.push(`Key ${k}: table is full.`);}else{table[i]=k;log.push(`Key ${k}: inserted at index ${i}.`);}});
+ document.getElementById('linearResult').innerHTML=log.map(x=>'• '+x).join('<br>')+'<br><br><b>Final table:</b> '+table.map((v,i)=>`${i}: ${v===null?'—':v}`).join(' | ');
+}
+function checkQuiz(){
+ const answers={q1:'b',q2:'a',q3:'c',q4:'b',q5:'a'};let score=0,answered=0;
+ Object.entries(answers).forEach(([q,a])=>{const chosen=document.querySelector(`input[name="${q}"]:checked`);if(chosen){answered++;if(chosen.value===a)score++;}});
+ document.getElementById('quizResult').textContent=`You answered ${answered} of 5 questions. Your score is ${score}/5.`+(answered===5?(score===5?' Excellent work!':' Review the notes and try again.'):' Please answer the remaining questions.');
+}
+function resetQuiz(){document.querySelectorAll('.quiz-q input').forEach(x=>x.checked=false);document.getElementById('quizResult').textContent='Answer all five questions and click Check answers.';}
+</script>
+</body>
+</html>
