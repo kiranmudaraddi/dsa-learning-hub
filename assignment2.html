@@ -1,0 +1,969 @@
+DSA Assignment 2 · Questions and Answers | DSA Learning Hub
+← Kiran Mudaraddi DSA Learning Hub
+☾
+DATA STRUCTURES AND APPLICATIONS · 1BCS305
+Assignment 2
+29 questions with answers: linked lists, trees, graphs, hashing and pointers.
+Questions
+Define a linked list. Explain the advantages of a linked list over an array.
+List and explain the different types of linked list.
+Algorithms for singly, doubly and circular linked lists: insert, delete, display and count.
+Menu-driven C program: linear queue using a linked list.
+Menu-driven C program: stack using a linked list.
+Recursive C routines to traverse a binary tree.
+Explain threaded binary tree with an example.
+C functions for a Binary Search Tree: insert and search (recursive and iterative).
+Draw the binary tree from the given traversals.
+Construct the BST from the given traversals.
+Sequential and linked representation of a binary tree. Which is more efficient and why?
+Define tree and explain tree representation.
+Explain tree terminologies with an example.
+Define with examples: complete binary tree, level, full binary tree, binary tree, depth.
+Menu-driven C program for BST operations (create, traverse, search, exit).
+Find the in-order, pre-order and post-order traversals of the given tree.
+Properties of a BST; construct it for 6, 9, 5, 2, 8, 15, 24, 14, 7, 8, 5, 2 and traverse it.
+Define a graph. Give the adjacency matrix and adjacency list for the given graph.
+Define graph terminologies with examples.
+Algorithms for Breadth First Search (BFS) and Depth First Search (DFS).
+C program to implement BFS and DFS.
+Define hashing. Explain different hashing functions with examples.
+Define collision. List the collision resolution techniques.
+Hash table of size 10: insert keys using linear probing.
+C program for linear probing.
+Define dynamic memory allocation and explain the allocation and deallocation functions.
+Define pointer. C program to find the sum of two integers using pointers.
+How to declare and initialize a pointer variable.
+What is a typedef structure? Explain with an example.
+Question 1
+Define a linked list. Explain the advantages of a linked list over an array.
+A linked list is a linear data structure made of nodes. Each node holds data and the address (link) of another node. Nodes need not be stored in consecutive memory. A head pointer gives the first node.
+head -> [10 | *] -> [20 | *] -> [30 | NULL]
+Point
+Array
+Linked list
+Size
+Fixed when declared (static array)
+Grows and shrinks at run time
+Memory
+Contiguous block; unused slots are wasted
+Allocated one node at a time
+Insert / delete
+O(n), elements must be shifted
+O(1) once the position is known; no shifting
+Access by index
+O(1)
+O(n), must traverse
+Extra memory
+None
+One or two pointers per node
+Advantages: dynamic size, easy insertion and deletion, no shifting, and easy implementation of stacks, queues and graphs.
+Question 2
+List and explain the different types of linked list.
+Singly linked list
+Each node has data and one next link. Traversal is forward only; the last link is NULL.
+head -> [A] -> [B] -> [C] -> NULL
+Doubly linked list
+Each node has prev, data and next. Traversal works in both directions, at the cost of one more pointer.
+NULL <- [A] <-> [B] <-> [C] -> NULL
+Circular singly linked list
+The last node points back to the first node, so there is no NULL at the end.
+head -> [A] -> [B] -> [C] --+
+^                  |
++------------------+
+Circular doubly linked list
+A doubly linked list in which the last node's next is the first node and the first node's prev is the last node.
+A header node (a special node before the first data node) can be added to any of these types.
+Question 3
+Algorithms for singly, doubly and circular linked lists: insert, delete, display and count.
+In every algorithm: p is the new node or the node being deleted, pos starts at 1, and head is NULL for an empty list. For every insertion, first allocate p and set p->data = ITEM.
+A. Singly linked list
+Insert at front
+p->next = head
+head = p
+Insert at rear
+p->next = NULL
+if head == NULL: head = p; stop
+t = head
+while t->next != NULL: t = t->next
+t->next = p
+Insert at position pos
+if pos < 1: invalid; stop
+if pos == 1: insert at front; stop
+t = head
+for i = 1 to pos-2, while t != NULL: t = t->next
+if t == NULL: invalid position; free p; stop
+p->next = t->next
+t->next = p
+Delete at front
+if head == NULL: underflow; stop
+p = head
+head = head->next
+free p
+Delete at rear
+if head == NULL: underflow; stop
+prev = NULL; p = head
+while p->next != NULL: prev = p; p = p->next
+if prev == NULL: head = NULL
+else prev->next = NULL
+free p
+Delete at position pos
+if head == NULL or pos < 1: invalid; stop
+if pos == 1: delete at front; stop
+prev = NULL; p = head
+for i = 1 to pos-1, while p != NULL: prev = p; p = p->next
+if p == NULL: invalid position; stop
+prev->next = p->next
+free p
+Display and count
+count = 0; t = head
+while t != NULL:
+print t->data
+count = count + 1
+t = t->next
+print count
+B. Doubly linked list
+Insert at front
+p->prev = NULL; p->next = head
+if head != NULL: head->prev = p
+head = p
+Insert at rear
+p->next = NULL
+if head == NULL: p->prev = NULL; head = p; stop
+t = head
+while t->next != NULL: t = t->next
+t->next = p; p->prev = t
+Insert at position pos
+if pos < 1: invalid; stop
+if pos == 1: insert at front; stop
+t = head
+for i = 1 to pos-2, while t != NULL: t = t->next
+if t == NULL: invalid position; free p; stop
+p->next = t->next; p->prev = t
+if t->next != NULL: t->next->prev = p
+t->next = p
+Delete at front
+if head == NULL: underflow; stop
+p = head; head = head->next
+if head != NULL: head->prev = NULL
+free p
+Delete at rear
+if head == NULL: underflow; stop
+p = head
+while p->next != NULL: p = p->next
+if p->prev == NULL: head = NULL
+else p->prev->next = NULL
+free p
+Delete at position pos
+if head == NULL or pos < 1: invalid; stop
+p = head
+for i = 1 to pos-1, while p != NULL: p = p->next
+if p == NULL: invalid position; stop
+if p->prev == NULL: head = p->next
+else p->prev->next = p->next
+if p->next != NULL: p->next->prev = p->prev
+free p
+Display and count: same as the singly linked list, following next.
+C. Circular singly linked list
+Insert at front
+if head == NULL: p->next = p; head = p; stop
+t = head
+while t->next != head: t = t->next
+p->next = head; t->next = p
+head = p
+Insert at rear
+if head == NULL: p->next = p; head = p; stop
+t = head
+while t->next != head: t = t->next
+p->next = head; t->next = p
+Insert at position pos
+if pos < 1: invalid; stop
+if pos == 1: insert at front; stop
+if head == NULL: invalid position; free p; stop
+t = head
+for i = 1 to pos-2:
+t = t->next
+if t == head: invalid position; free p; stop
+p->next = t->next; t->next = p
+Delete at front
+if head == NULL: underflow; stop
+p = head
+if p->next == head: head = NULL
+else:
+t = head
+while t->next != head: t = t->next
+head = p->next; t->next = head
+free p
+Delete at rear
+if head == NULL: underflow; stop
+prev = NULL; p = head
+while p->next != head: prev = p; p = p->next
+if prev == NULL: head = NULL
+else prev->next = head
+free p
+Delete at position pos
+if head == NULL or pos < 1: invalid; stop
+if pos == 1: delete at front; stop
+prev = head; p = head->next
+for i = 2 to pos-1, while p != head: prev = p; p = p->next
+if p == head: invalid position; stop
+prev->next = p->next
+free p
+Display and count
+if head == NULL: count = 0; stop
+count = 0; t = head
+repeat:
+print t->data
+count = count + 1
+t = t->next
+until t == head
+print count
+Question 4
+Menu-driven C program: linear queue using a linked list.
+Insert at rear and delete at front (FIFO). Both operations take O(1).
+#include <stdio.h>
+#include <stdlib.h>
+struct Node { int data; struct Node *next; };
+struct Node *front = NULL, *rear = NULL;
+void enqueue(int item) {
+struct Node *p = malloc(sizeof *p);
+if (p == NULL) { printf("Queue overflow\n"); return; }
+p->data = item;
+p->next = NULL;
+if (rear == NULL) front = rear = p;
+else { rear->next = p; rear = p; }
+}
+void dequeue(void) {
+if (front == NULL) { printf("Queue underflow\n"); return; }
+struct Node *p = front;
+printf("Deleted: %d\n", p->data);
+front = front->next;
+if (front == NULL) rear = NULL;
+free(p);
+}
+void display(void) {
+if (front == NULL) { printf("Queue is empty\n"); return; }
+for (struct Node *p = front; p != NULL; p = p->next)
+printf("%d ", p->data);
+printf("\n");
+}
+int main(void) {
+int choice, item;
+while (1) {
+printf("\n1.Enqueue 2.Dequeue 3.Display 4.Exit\nChoice: ");
+if (scanf("%d", &choice) != 1) return 0;
+switch (choice) {
+case 1: printf("Item: ");
+if (scanf("%d", &item) != 1) return 0;
+enqueue(item); break;
+case 2: dequeue(); break;
+case 3: display(); break;
+case 4: return 0;
+default: printf("Invalid choice\n");
+}
+}
+}
+Question 5
+Menu-driven C program: stack using a linked list.
+Push and pop both happen at the head of the list, which is top (LIFO). Both take O(1).
+#include <stdio.h>
+#include <stdlib.h>
+struct Node { int data; struct Node *next; };
+struct Node *top = NULL;
+void push(int item) {
+struct Node *p = malloc(sizeof *p);
+if (p == NULL) { printf("Stack overflow\n"); return; }
+p->data = item;
+p->next = top;
+top = p;
+}
+void pop(void) {
+if (top == NULL) { printf("Stack underflow\n"); return; }
+struct Node *p = top;
+printf("Popped: %d\n", p->data);
+top = top->next;
+free(p);
+}
+void peek(void) {
+if (top == NULL) printf("Stack is empty\n");
+else printf("Top element: %d\n", top->data);
+}
+void display(void) {
+if (top == NULL) { printf("Stack is empty\n"); return; }
+for (struct Node *p = top; p != NULL; p = p->next)
+printf("%d ", p->data);
+printf("\n");
+}
+int main(void) {
+int choice, item;
+while (1) {
+printf("\n1.Push 2.Pop 3.Peek 4.Display 5.Exit\nChoice: ");
+if (scanf("%d", &choice) != 1) return 0;
+switch (choice) {
+case 1: printf("Item: ");
+if (scanf("%d", &item) != 1) return 0;
+push(item); break;
+case 2: pop(); break;
+case 3: peek(); break;
+case 4: display(); break;
+case 5: return 0;
+default: printf("Invalid choice\n");
+}
+}
+}
+Question 6
+Recursive C routines to traverse a binary tree.
+struct Node { int data; struct Node *left, *right; };
+i) In-order (Left, Root, Right)
+void inorder(struct Node *root) {
+if (root != NULL) {
+inorder(root->left);
+printf("%d ", root->data);
+inorder(root->right);
+}
+}
+ii) Pre-order (Root, Left, Right)
+void preorder(struct Node *root) {
+if (root != NULL) {
+printf("%d ", root->data);
+preorder(root->left);
+preorder(root->right);
+}
+}
+iii) Post-order (Left, Right, Root)
+void postorder(struct Node *root) {
+if (root != NULL) {
+postorder(root->left);
+postorder(root->right);
+printf("%d ", root->data);
+}
+}
+Each traversal takes O(n) time and O(h) stack space, where h is the height of the tree.
+Question 7
+Explain threaded binary tree with an example.
+A binary tree with n nodes has n+1 NULL links. A threaded binary tree uses these empty links to store pointers, called threads, to the in-order predecessor or successor.
+One-way (right-threaded): a NULL right link points to the in-order successor.
+Two-way: a NULL left link also points to the in-order predecessor.
+Flags lthread and rthread tell a thread apart from a child link.
+Example tree (in-order: D B E A C):
+DBEAC
+Node
+Left thread (predecessor)
+Right thread (successor)
+D
+none (first node)
+B
+E
+B
+A
+C
+A
+none (last node)
+struct TNode {
+int data;
+int lthread, rthread;   /* 1 = thread, 0 = child */
+struct TNode *left, *right;
+};
+Advantages: in-order traversal needs no recursion or stack, and finding the successor is faster.
+Question 8
+C functions for a Binary Search Tree: insert and search (recursive and iterative).
+i) Insert
+struct Node *insert(struct Node *root, int item) {
+if (root == NULL) {
+root = malloc(sizeof *root);
+if (root == NULL) exit(1);
+root->data = item;
+root->left = root->right = NULL;
+} else if (item < root->data)
+root->left = insert(root->left, item);
+else if (item > root->data)
+root->right = insert(root->right, item);
+return root;              /* duplicates are ignored */
+}
+ii) Search: recursive
+struct Node *search(struct Node *root, int key) {
+if (root == NULL || root->data == key)
+return root;
+if (key < root->data)
+return search(root->left, key);
+return search(root->right, key);
+}
+Search: iterative
+struct Node *searchIter(struct Node *root, int key) {
+while (root != NULL && root->data != key)
+root = (key < root->data) ? root->left : root->right;
+return root;              /* NULL means not found */
+}
+Question 9
+Draw the binary tree from the given traversals.
+Method: the root is the last node of post-order (or the first of pre-order). Its position in in-order splits the left and right subtrees. Repeat for each subtree.
+i) In-order: DBFEAGCLJHK, Post-order: DFEBGLJKHCA
+DBFEAGCLJHK
+Pre-order: A B D E F C G H J L K
+ii) Pre-order: ABDHIECFG, In-order: HIDEBFGCA
+Here pre-order is already given, so the tree and its post-order are shown. A is last in in-order, so it has no right subtree.
+HIDEBFGCA
+Post-order: I H E D G F C B A
+Question 10
+Construct the BST from the given traversals.
+In-order: 15, 25, 30, 35, 45, 50, 55, 60, 75, 80, 85, 90
+Pre-order: 60, 35, 25, 15, 30, 50, 45, 55, 80, 75, 90, 85
+The first pre-order value, 60, is the root. Smaller values go left and larger values go right.
+152530354550556075808590
+Post-order: 15, 30, 25, 45, 55, 50, 35, 75, 85, 90, 80, 60
+Question 11
+Sequential and linked representation of a binary tree. Which is more efficient and why?
+DBACE
+Sequential (array)
+With the root at index 1, the node at index i has its left child at 2i, right child at 2i+1 and parent at i/2 (integer division).
+Index
+1
+2
+3
+4
+5
+6
+7
+Value
+A
+B
+C
+D
+-
+-
+E
+Linked
+Each node stores left, data and right.
+[ * | A | * ]
+/             \
+[ * | B | N ]       [ N | C | * ]
+/                               \
+[ N | D | N ]                    [ N | E | N ]        (N = NULL)
+Which is better? The linked representation is usually more efficient: memory is used only for existing nodes, the tree can grow at run time, and insertion or deletion only changes links. The array form wastes space for sparse or skewed trees. For a complete binary tree, however, the array form is better because it needs no pointers and reaches parent and children directly.
+Question 12
+Define tree and explain tree representation.
+A tree is a finite set of one or more nodes with one special node called the root. The remaining nodes are divided into disjoint sets, each of which is itself a tree (a subtree).
+DBEACF
+1. List representation
+(A (B (D, E), C (F)))
+2. Left child - right sibling representation
+Every node keeps two links: its first (leftmost) child and its next sibling.
+A
+|
+B -----> C
+|        |
+D -> E   F
+3. Binary tree (degree-two) representation
+Rotate the left child - right sibling form by 45 degrees: the child becomes the left child and the sibling becomes the right child. Any tree can be stored as a binary tree this way.
+DEBFCA
+Question 13
+Explain tree terminologies with an example.
+DBEACF
+Term
+Meaning
+In the example
+Root
+Topmost node, no parent
+A
+Edge
+Link between parent and child
+A-B
+Parent / child
+Node above / node below
+B is parent of D and E
+Siblings
+Children of the same parent
+B, C
+Leaf
+Node with no children
+D, E, F
+Internal node
+Node with at least one child
+A, B, C
+Degree of a node
+Number of children
+B: 2, C: 1
+Degree of a tree
+Maximum node degree
+2
+Level
+Distance from root (root = level 1)
+D is at level 3
+Height / depth of tree
+Maximum level
+3
+Ancestors
+Nodes on the path to the root
+Ancestors of E: B, A
+Descendants
+All nodes below
+Of B: D, E
+Subtree
+A node with its descendants
+B, D, E
+Forest
+Set of disjoint trees
+Remove A: two trees
+Some books count the root as level 0. Follow the convention used in your class.
+Question 14
+Define with examples: complete binary tree, level, full binary tree, binary tree, depth.
+i) Complete binary tree
+All levels are filled except possibly the last, which is filled from left to right.
+425163
+ii) Level of a binary tree
+The root is at level 1; a child is one level below its parent. Above, 1 is at level 1; 2 and 3 at level 2; 4, 5 and 6 at level 3. Level i holds at most 2i-1 nodes.
+iii) Full binary tree
+A binary tree of depth k with 2k - 1 nodes, so every level is completely filled. (Some books use full to mean every node has 0 or 2 children.)
+4251637
+iv) Binary tree
+A finite set of nodes that is empty, or has a root with disjoint left and right binary subtrees. Each node has at most two children.
+v) Depth of a binary tree
+The maximum level of any node. The full tree above has depth 3.
+Question 15
+Menu-driven C program for BST operations (create, traverse, search, exit).
+Duplicate values (the second 8, 5 and 2) are ignored.
+#include <stdio.h>
+#include <stdlib.h>
+struct Node { int data; struct Node *left, *right; };
+struct Node *insert(struct Node *root, int item) {
+if (root == NULL) {
+root = malloc(sizeof *root);
+if (root == NULL) exit(1);
+root->data = item;
+root->left = root->right = NULL;
+} else if (item < root->data)
+root->left = insert(root->left, item);
+else if (item > root->data)
+root->right = insert(root->right, item);
+/* duplicate values are ignored */
+return root;
+}
+void inorder(struct Node *r) {
+if (r) { inorder(r->left); printf("%d ", r->data); inorder(r->right); }
+}
+void preorder(struct Node *r) {
+if (r) { printf("%d ", r->data); preorder(r->left); preorder(r->right); }
+}
+void postorder(struct Node *r) {
+if (r) { postorder(r->left); postorder(r->right); printf("%d ", r->data); }
+}
+int search(struct Node *r, int key) {
+while (r != NULL && r->data != key)
+r = (key < r->data) ? r->left : r->right;
+return r != NULL;
+}
+int main(void) {
+int a[] = {6, 9, 5, 2, 8, 15, 24, 14, 7, 8, 5, 2};
+int n = sizeof a / sizeof a[0], choice, key, i;
+struct Node *root = NULL;
+while (1) {
+printf("\n1.Create 2.Traverse 3.Search 4.Exit\nChoice: ");
+if (scanf("%d", &choice) != 1) return 0;
+switch (choice) {
+case 1: for (i = 0; i < n; i++) root = insert(root, a[i]);
+printf("BST created\n"); break;
+case 2: printf("Inorder  : "); inorder(root);
+printf("\nPreorder : "); preorder(root);
+printf("\nPostorder: "); postorder(root);
+printf("\n"); break;
+case 3: printf("Key: ");
+if (scanf("%d", &key) != 1) return 0;
+printf(search(root, key) ? "%d found\n" : "%d not found\n", key);
+break;
+case 4: return 0;
+default: printf("Invalid choice\n");
+}
+}
+}
+Output of option 2
+In-order: 2 5 6 7 8 9 14 15 24
+Pre-order: 6 5 2 9 8 7 15 14 24
+Post-order: 2 5 7 8 14 24 15 9 6
+Question 16
+Find the in-order, pre-order and post-order traversals of the given tree.
+DBEAFCHGI
+In-order: D B E A F C H G I
+Pre-order: A B D E C F G H I
+Post-order: D E B F H I G C A
+Question 17
+Properties of a BST; construct it for 6, 9, 5, 2, 8, 15, 24, 14, 7, 8, 5, 2 and traverse it.
+Every key in the left subtree is smaller than the node's key.
+Every key in the right subtree is larger than the node's key.
+The left and right subtrees are also BSTs.
+Keys are unique (duplicates are not inserted).
+In-order traversal gives the keys in ascending order.
+Search, insert and delete take O(h) time: O(log n) if balanced, O(n) if skewed.
+256789141524
+In-order: 2 5 6 7 8 9 14 15 24
+Pre-order: 6 5 2 9 8 7 15 14 24
+Post-order: 2 5 7 8 14 24 15 9 6
+Question 18
+Define a graph. Give the adjacency matrix and adjacency list for the given graph.
+A graph G = (V, E) is a set of vertices V and a set of edges E joining pairs of vertices.
+3524127ABCDE
+V = {A, B, C, D, E}; E = {AB, AE, AD, BC, CE, DE}. The graph is undirected and weighted.
+Adjacency matrix (weights; 0 means no edge)
+A
+B
+C
+D
+E
+A
+0
+3
+0
+12
+4
+B
+3
+0
+5
+0
+0
+C
+0
+5
+0
+0
+2
+D
+12
+0
+0
+0
+7
+E
+4
+0
+2
+7
+0
+Adjacency list (neighbour, weight)
+A -> (B,3) -> (D,12) -> (E,4) -> NULL
+B -> (A,3) -> (C,5) -> NULL
+C -> (B,5) -> (E,2) -> NULL
+D -> (A,12) -> (E,7) -> NULL
+E -> (A,4) -> (C,2) -> (D,7) -> NULL
+Question 19
+Define graph terminologies with examples.
+Examples refer to the graph in Question 18.
+Term
+Meaning
+Example
+Vertex
+A node of the graph
+A
+Edge
+Connection between two vertices
+AB
+Adjacent vertices
+Joined by an edge
+A and B
+Degree
+Number of edges at a vertex
+deg(A) = 3
+Path
+Sequence of adjacent vertices
+A-B-C
+Simple path
+No vertex repeats
+A-B-C-E
+Cycle
+Path that starts and ends at the same vertex
+A-D-E-A
+Connected graph
+A path exists between every pair
+This graph
+Undirected graph
+Edges have no direction
+This graph
+Directed graph
+Edges have direction
+A → B
+In-degree / out-degree
+Incoming / outgoing edges in a directed graph
+For A → B, out(A) = 1, in(B) = 1
+Weighted graph
+Edges carry values
+AD = 12
+Self loop
+Edge from a vertex to itself
+A-A
+Complete graph
+Every pair joined
+n(n-1)/2 edges if undirected
+Subgraph
+Part of a graph's vertices and edges
+A, B, C with AB, BC
+Question 20
+Algorithms for Breadth First Search (BFS) and Depth First Search (DFS).
+BFS (uses a queue)
+BFS(G, s)
+1. Mark all vertices unvisited
+2. Mark s visited; insert s into queue Q
+3. While Q is not empty:
+a. Delete u from Q and visit it
+b. For each neighbour v of u:
+if v is unvisited, mark it visited and insert it into Q
+DFS (uses recursion or a stack)
+DFS(G, u)
+1. Mark u visited and visit it
+2. For each neighbour v of u:
+if v is unvisited, call DFS(G, v)
+On the Question 18 graph, starting at A with neighbours in alphabetical order: BFS = A B D E C, DFS = A B C E D. With an adjacency list both take O(V+E); with a matrix, O(V2).
+Question 21
+C program to implement BFS and DFS.
+The graph is entered as a 0/1 adjacency matrix.
+#include <stdio.h>
+#define MAX 20
+int a[MAX][MAX], visited[MAX], n;
+void bfs(int s) {
+int q[MAX], front = 0, rear = 0;
+visited[s] = 1;
+q[rear++] = s;
+while (front < rear) {
+int u = q[front++];
+printf("%d ", u);
+for (int v = 0; v < n; v++)
+if (a[u][v] && !visited[v]) {
+visited[v] = 1;
+q[rear++] = v;
+}
+}
+}
+void dfs(int u) {
+visited[u] = 1;
+printf("%d ", u);
+for (int v = 0; v < n; v++)
+if (a[u][v] && !visited[v])
+dfs(v);
+}
+int main(void) {
+int i, j, s;
+printf("Number of vertices (1-%d): ", MAX);
+if (scanf("%d", &n) != 1 || n < 1 || n > MAX) return 1;
+printf("Adjacency matrix:\n");
+for (i = 0; i < n; i++)
+for (j = 0; j < n; j++)
+if (scanf("%d", &a[i][j]) != 1) return 1;
+printf("Start vertex (0-%d): ", n - 1);
+if (scanf("%d", &s) != 1 || s < 0 || s >= n) return 1;
+printf("BFS: ");
+bfs(s);
+for (i = 0; i < n; i++) visited[i] = 0;
+printf("\nDFS: ");
+dfs(s);
+printf("\n");
+return 0;
+}
+Sample run
+Vertices: 4
+Matrix:
+0 1 1 0
+1 0 0 1
+1 0 0 0
+0 1 0 0
+Start: 0
+BFS: 0 1 2 3
+DFS: 0 1 3 2
+Question 22
+Define hashing. Explain different hashing functions with examples.
+Hashing maps a key to an index of a hash table using a hash function h(key), giving O(1) average time for insert, search and delete.
+Method
+Rule
+Example
+Division
+h(k) = k mod m
+k = 1234, m = 10: index 4
+Mid-square
+Square the key and take middle digits
+k = 60: 3600, index 60 (table of 100)
+Folding (shift)
+Split into parts and add
+k = 123456, parts 12+34+56 = 102, index 02 (table of 100)
+Folding (boundary)
+Reverse alternate parts, then add
+12+43+56 = 111, index 11
+Multiplication
+h(k) = floor(m × frac(k × A)), 0 < A < 1
+k = 123, A = 0.618, m = 10: frac = 0.014, index 0
+Digit analysis
+Pick the digits that vary most
+Use last 3 digits of a roll number
+A good hash function is quick to compute and spreads keys evenly.
+Question 23
+Define collision. List the collision resolution techniques.
+A collision occurs when two different keys hash to the same index, for example 23 and 43 with h(k) = k mod 10.
+1. Open addressing (closed hashing)
+Linear probing: try (h(k) + i) mod m.
+Quadratic probing: try (h(k) + i2) mod m.
+Double hashing: try (h1(k) + i × h2(k)) mod m.
+Rehashing: move to a larger table when it gets too full (used to keep probing fast).
+2. Separate chaining (open hashing)
+Each table slot holds a linked list of all keys that hash there.
+3 -> [23] -> [43] -> NULL
+Question 24
+Hash table of size 10: insert keys using linear probing.
+Note: the assignment does not list the keys, so this worked example uses 43, 135, 72, 23, 99, 19, 82.
+h(k) = k mod 10; if the slot is occupied, try the next one (wrapping to 0).
+Key
+h(k)
+Slots tried
+Placed at
+43
+3
+3
+3
+135
+5
+5
+5
+72
+2
+2
+2
+23
+3
+3, 4
+4
+99
+9
+9
+9
+19
+9
+9, 0
+0
+82
+2
+2, 3, 4, 5, 6
+6
+Index
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Key
+19
+-
+72
+43
+23
+135
+82
+-
+-
+99
+Question 25
+C program for linear probing.
+#include <stdio.h>
+#define SIZE 10
+#define EMPTY -1
+int table[SIZE];
+void insert(int key) {
+int home = key % SIZE;
+for (int i = 0; i < SIZE; i++) {
+int pos = (home + i) % SIZE;
+if (table[pos] == EMPTY) {
+table[pos] = key;
+return;
+}
+}
+printf("Hash table is full, %d not inserted\n", key);
+}
+int main(void) {
+int n, key, i;
+for (i = 0; i < SIZE; i++) table[i] = EMPTY;
+printf("Number of keys: ");
+if (scanf("%d", &n) != 1) return 1;
+printf("Enter non-negative keys: ");
+for (i = 0; i < n; i++) {
+if (scanf("%d", &key) != 1 || key < 0) return 1;
+insert(key);
+}
+printf("\nIndex\tKey\n");
+for (i = 0; i < SIZE; i++) {
+if (table[i] == EMPTY) printf("%d\t-\n", i);
+else printf("%d\t%d\n", i, table[i]);
+}
+return 0;
+}
+Entering 7 keys (43 135 72 23 99 19 82) produces the table shown in Question 24.
+Question 26
+Define dynamic memory allocation and explain the allocation and deallocation functions.
+Dynamic memory allocation is allocating memory from the heap while the program runs. The functions are declared in <stdlib.h>.
+Function
+Purpose
+Syntax
+malloc
+Allocates one block; contents are uninitialized
+p = malloc(n * sizeof *p);
+calloc
+Allocates n elements and sets all bytes to zero
+p = calloc(n, sizeof *p);
+realloc
+Resizes an allocated block, keeping contents
+t = realloc(p, m * sizeof *p);
+free
+Releases the memory
+free(p);
+int *p = malloc(5 * sizeof *p);
+if (p == NULL) { printf("No memory"); exit(1); }
+int *t = realloc(p, 10 * sizeof *p);
+if (t != NULL) p = t;      /* keep old block if realloc fails */
+free(p);
+p = NULL;                  /* avoid a dangling pointer */
+Question 27
+Define pointer. C program to find the sum of two integers using pointers.
+A pointer is a variable that stores the address of another variable.
+#include <stdio.h>
+int main(void) {
+int a, b, sum;
+int *p = &a, *q = &b;
+printf("Enter two integers: ");
+if (scanf("%d %d", p, q) != 2) return 1;
+sum = *p + *q;
+printf("Sum = %d\n", sum);
+return 0;
+}
+Enter two integers: 3 4
+Sum = 7
+Question 28
+How to declare and initialize a pointer variable.
+Declaration: data_type *name;
+Initialization: name = &variable;
+& gives an address and * accesses the value at an address. A pointer with no target should be set to NULL.
+#include <stdio.h>
+int main(void) {
+int x = 10;
+int *ptr;          /* declaration */
+ptr = &x;          /* initialization */
+printf("Value of x      : %d\n", x);
+printf("Address of x    : %p\n", (void *)&x);
+printf("Value in ptr    : %p\n", (void *)ptr);
+printf("Value using *ptr: %d\n", *ptr);
+*ptr = 25;         /* changes x */
+printf("New value of x  : %d\n", x);
+return 0;
+}
+Addresses printed differ from run to run. The values printed are 10, 10 and then 25.
+Question 29
+What is a typedef structure? Explain with an example.
+typedef gives a new name to an existing type. Used with a structure, it lets you declare variables without writing struct each time.
+#include <stdio.h>
+typedef struct {
+int usn;
+char name[30];
+float marks;
+} Student;
+int main(void) {
+Student s = {101, "Asha", 88.5f};
+printf("%d %s %.1f\n", s.usn, s.name, s.marks);
+return 0;
+}
+Output: 101 Asha 88.5. It makes declarations shorter and code easier to read.
