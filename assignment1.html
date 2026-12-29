@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSA Assignment 1 · Questions and Answers | DSA Learning Hub</title>
+<style>
+:root{--bg:#f7f8fc;--card:#fff;--text:#18212f;--muted:#637083;--line:#e4e8ef;--accent:#3776ab;--code:#111827;--codeText:#e5e7eb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:75px}body{margin:0;font:16px/1.7 Inter,system-ui,Arial;background:var(--bg);color:var(--text)}a{color:var(--accent);text-decoration:none}.top{position:sticky;top:0;background:#f7f8fcf2;border-bottom:1px solid var(--line);padding:12px 5%;z-index:5;font-weight:800}.top span{color:var(--accent)}.hero{padding:55px 7%;color:white;background:linear-gradient(120deg,#203d79,#65428c)}.hero h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;margin:15px 0}.hero p{max-width:800px;color:#edf0ff}.wrap{max-width:1050px;margin:auto;padding:25px 22px 70px}.toc,.qa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.toc ol{columns:2;padding-left:22px}.toc li{break-inside:avoid;margin:5px 0}.qa{scroll-margin-top:75px}.qa h2{font-size:1.25rem;line-height:1.35;margin:0 0 12px}.qa h3{font-size:1rem;margin:20px 0 8px}.code{background:var(--code);color:var(--codeText);padding:15px;border-radius:10px;overflow:auto;white-space:pre;font:13px/1.6 Consolas,monospace}.note{background:#edf4ff;border-left:4px solid var(--accent);padding:12px 15px;border-radius:8px;margin:12px 0}.tbl{overflow:auto}table{border-collapse:collapse;width:100%;min-width:520px;background:white;font-size:14px}td,th{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:#eef3fb}.muted{color:var(--muted)}@media(max-width:650px){.toc ol{columns:1}.hero{padding:40px 22px}}
+</style></head><body>
+<div class="top"><a href="index.html">← Kiran Mudaraddi <span>DSA Learning Hub</span></a></div>
+<header class="hero"><span>DATA STRUCTURES AND APPLICATIONS · 1BCS305</span><h1>Assignment 1</h1><p>Question Bank 1 — 24 questions with explanations, algorithms, worked examples and C programs covering data structures, structures, arrays, stacks, recursion and queues.</p></header>
+<main class="wrap"><section class="toc"><h2>Questions</h2><ol>
+<li><a href="#q1">Define data structure and classify data structures.</a></li><li><a href="#q2">Define structure and explain ways of declaring a structure.</a></li><li><a href="#q3">Array operations and linear search program.</a></li><li><a href="#q4">Array insertion and deletion algorithms.</a></li><li><a href="#q5">Array of structures.</a></li><li><a href="#q6">Product ordering system using structures.</a></li><li><a href="#q7">Bubble sort program.</a></li><li><a href="#q8">Binary search program.</a></li><li><a href="#q9">Stack definition and basic operations.</a></li><li><a href="#q10">Stack using arrays.</a></li><li><a href="#q11">Infix-to-postfix conversions.</a></li><li><a href="#q12">Infix-to-postfix algorithm.</a></li><li><a href="#q13">Postfix evaluation algorithm.</a></li><li><a href="#q14">Evaluate postfix expressions.</a></li><li><a href="#q15">Single-lane vehicle parking using a stack.</a></li><li><a href="#q16">Recursion and factorial program.</a></li><li><a href="#q17">Recursive Fibonacci and GCD.</a></li><li><a href="#q18">Tower of Hanoi.</a></li><li><a href="#q19">Linear queue using arrays.</a></li><li><a href="#q20">Circular queue using arrays.</a></li><li><a href="#q21">Types of queues.</a></li><li><a href="#q22">Linear queue C program.</a></li><li><a href="#q23">Drawback of linear queue and circular queue program.</a></li><li><a href="#q24">DSA lab programs.</a></li>
+</ol></section>
+<section class="qa" id="q1"><h2>1. Define data structure. Explain the classification of data structures with examples.</h2><p>A <b>data structure</b> is a way of organizing and storing data so that it can be accessed and modified efficiently.</p><div class="tbl"><table><tr><th>Classification</th><th>Types</th><th>Examples</th></tr><tr><td>Primitive / non-primitive</td><td>Primitive are built-in; non-primitive are composed from basic types.</td><td>int, char; array, structure, stack, queue, tree</td></tr><tr><td>Linear / non-linear</td><td>Linear elements form a sequence; non-linear elements form hierarchies or networks.</td><td>Array, linked list, stack, queue; tree, graph</td></tr><tr><td>Static / dynamic</td><td>Static size is fixed; dynamic size can change at run time.</td><td>Fixed array; linked list</td></tr><tr><td>Homogeneous / heterogeneous</td><td>Same type / different member types.</td><td>Array / structure</td></tr></table></div><p>Common operations are traversal, insertion, deletion, searching, sorting and merging.</p></section>
+<section class="qa" id="q2"><h2>2. Define structure. Explain different ways of declaring a structure with examples.</h2><p>A <b>structure</b> is a user-defined C data type that groups related variables of possibly different data types under one name.</p><pre class="code">/* 1. Declare type, then variables */
+struct Student { int usn; char name[30]; float marks; };
+struct Student s1, s2;
+
+/* 2. Declare variables with the structure */
+struct Book { int id; char title[40]; } b1, b2;
+
+/* 3. Anonymous structure */
+struct { int x, y; } point;
+
+/* 4. Using typedef */
+typedef struct { int id; char name[30]; } Student;
+Student s3;</pre><p>Members are accessed using the dot operator (s1.usn). For a pointer to a structure, use the arrow operator (ptr-&gt;usn).</p></section>
+<section class="qa" id="q3"><h2>3. List array operations. Write a C program for linear search.</h2><p>Array operations include traversal, insertion, deletion, searching, sorting and updating. Linear search checks each element from the beginning until the key is found or the array ends.</p><pre class="code">#include &lt;stdio.h&gt;
+int main(void) {
+    int a[100], n, key, i, pos = -1;
+    printf("Enter n: ");
+    scanf("%d", &n);
+    printf("Enter elements: ");
+    for (i = 0; i &lt; n; i++) scanf("%d", &a[i]);
+    printf("Enter key: ");
+    scanf("%d", &key);
+    for (i = 0; i &lt; n; i++) {
+        if (a[i] == key) { pos = i; break; }
+    }
+    if (pos == -1) printf("Key not found\n");
+    else printf("Key found at position %d\n", pos + 1);
+    return 0;
+}</pre><p><b>Complexity:</b> best case O(1); worst and average case O(n). It works on sorted and unsorted arrays.</p></section>
+<section class="qa" id="q4"><h2>4. Write algorithms to insert at and delete from a specified array position.</h2><p>Assume positions are 1-based, current element count is n, and array capacity is MAX.</p><h3>Insertion of ITEM at position POS</h3><pre class="code">if n == MAX or POS &lt; 1 or POS &gt; n + 1: report invalid/full
+for i = n down to POS:
+    A[i] = A[i - 1]
+A[POS - 1] = ITEM
+n = n + 1</pre><h3>Deletion from position POS</h3><pre class="code">if n == 0 or POS &lt; 1 or POS &gt; n: report underflow/invalid
+ITEM = A[POS - 1]
+for i = POS - 1 to n - 2:
+    A[i] = A[i + 1]
+n = n - 1</pre><p>Both operations may take O(n) time because elements must be shifted.</p></section>
+<section class="qa" id="q5"><h2>5. Define structure. Explain array of structures with examples.</h2><p>An <b>array of structures</b> stores multiple records of the same structure type. Each array element represents one complete record.</p><pre class="code">struct Student {
+    int usn;
+    char name[30];
+    float marks;
+};
+struct Student s[3] = {
+    {101, "Asha", 88.5},
+    {102, "Ravi", 79.0},
+    {103, "Meena", 91.0}
+};
+/* Access the second student's marks: s[1].marks */</pre><p>It is useful for student lists, employee records, product inventories and similar collections.</p></section>
+<section class="qa" id="q6"><h2>6. C program using structures to simulate a two-product ordering system.</h2><pre class="code">#include &lt;stdio.h&gt;
+struct Product {
+    int id;
+    char name[40];
+    float price;
+    int quantity;
+};
+int main(void) {
+    struct Product p[2];
+    float total = 0;
+    for (int i = 0; i &lt; 2; i++) {
+        printf("Enter ID, name, price and quantity for product %d: ", i + 1);
+        scanf("%d %39s %f %d", &amp;p[i].id, p[i].name,
+              &amp;p[i].price, &amp;p[i].quantity);
+    }
+    printf("\nORDER SUMMARY\n");
+    for (int i = 0; i &lt; 2; i++) {
+        float cost = p[i].price * p[i].quantity;
+        printf("%d  %s  %.2f x %d = %.2f\n",
+               p[i].id, p[i].name, p[i].price, p[i].quantity, cost);
+        total += cost;
+    }
+    printf("Final bill amount = %.2f\n", total);
+    return 0;
+}</pre><p>Each product line total is price × quantity. The final bill is the sum of the two line totals.</p></section>
+<section class="qa" id="q7"><h2>7. C program to sort an array using bubble sort.</h2><p>Bubble sort repeatedly compares adjacent elements and swaps them if they are in the wrong order. After each pass, the largest remaining element moves to the end.</p><pre class="code">#include &lt;stdio.h&gt;
+int main(void) {
+    int a[100], n, i, j, temp;
+    scanf("%d", &amp;n);
+    for (i = 0; i &lt; n; i++) scanf("%d", &amp;a[i]);
+    for (i = 0; i &lt; n - 1; i++) {
+        int swapped = 0;
+        for (j = 0; j &lt; n - 1 - i; j++) {
+            if (a[j] &gt; a[j + 1]) {
+                temp = a[j]; a[j] = a[j + 1]; a[j + 1] = temp;
+                swapped = 1;
+            }
+        }
+        if (!swapped) break;
+    }
+    for (i = 0; i &lt; n; i++) printf("%d ", a[i]);
+    return 0;
+}</pre><p>Worst/average time O(n²); best time O(n) with the swapped flag; extra space O(1).</p></section>
+<section class="qa" id="q8"><h2>8. C program for binary search.</h2><p>Binary search repeatedly halves the search interval. The array must be sorted in ascending order.</p><pre class="code">#include &lt;stdio.h&gt;
+int main(void) {
+    int a[100], n, key, low = 0, high, mid, found = -1;
+    scanf("%d", &amp;n);
+    for (int i = 0; i &lt; n; i++) scanf("%d", &amp;a[i]);
+    scanf("%d", &amp;key);
+    high = n - 1;
+    while (low &lt;= high) {
+        mid = low + (high - low) / 2;
+        if (a[mid] == key) { found = mid; break; }
+        if (a[mid] &lt; key) low = mid + 1;
+        else high = mid - 1;
+    }
+    if (found == -1) printf("Not found\n");
+    else printf("Found at position %d\n", found + 1);
+    return 0;
+}</pre><p>Time complexity O(log n); iterative extra space O(1).</p></section>
+<section class="qa" id="q9"><h2>9. Define stack. Write algorithms for basic operations.</h2><p>A <b>stack</b> is a linear data structure that follows <b>Last In, First Out (LIFO)</b>. Insertion and deletion take place at the top.</p><ul><li><b>Push:</b> insert an item at the top.</li><li><b>Pop:</b> remove and return the top item.</li><li><b>Peek:</b> read the top item without removing it.</li><li><b>Display:</b> show items from top to bottom.</li></ul><pre class="code">PUSH(x): if top == MAX-1: overflow
+         else top = top + 1; S[top] = x
+POP():   if top == -1: underflow
+         else x = S[top]; top = top - 1; return x
+PEEK():  if top == -1: empty
+         else return S[top]</pre></section>
+<section class="qa" id="q10"><h2>10. C program to implement stack using arrays.</h2><pre class="code">#include &lt;stdio.h&gt;
+#define MAX 100
+int s[MAX], top = -1;
+void push(int x) {
+    if (top == MAX - 1) puts("Stack overflow");
+    else s[++top] = x;
+}
+void pop(void) {
+    if (top == -1) puts("Stack underflow");
+    else printf("Deleted: %d\n", s[top--]);
+}
+void display(void) {
+    if (top == -1) puts("Stack is empty");
+    else for (int i = top; i &gt;= 0; i--) printf("%d ", s[i]);
+    puts("");
+}
+int main(void) {
+    int ch, x;
+    do {
+        printf("\n1.Push 2.Pop 3.Display 4.Exit: ");
+        scanf("%d", &amp;ch);
+        switch (ch) {
+        case 1: printf("Value: "); scanf("%d", &amp;x); push(x); break;
+        case 2: pop(); break;
+        case 3: display(); break;
+        case 4: break;
+        default: puts("Invalid choice");
+        }
+    } while (ch != 4);
+    return 0;
+}</pre></section>
+<section class="qa" id="q11"><h2>11. Convert the infix expressions to postfix and show the operator-stack logic.</h2><p>Assume <code>$</code> denotes exponentiation, has higher precedence than multiplication/division/modulus, and is right-associative. <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> are left-associative.</p><h3>(i) A*B + C/D$E - F</h3><p>Postfix: <b>AB* CDE$/ + F-</b> (without spaces: <code>AB*CDE$/+F-</code>).</p><p>Operator stack actions: output A; push *; output B; pop * before +; push +; output C; push /; output D; push $; output E; pop $ then /; pop + before -; push -; output F; finally pop -.</p><h3>(ii) (A-B)$C + (D-E/F%G)</h3><p>Postfix: <b><code>AB-C$DEF/G%-+</code></b>.</p><p>Parentheses force A-B first and D-E/F%G second. Within the second group, / and % have equal precedence and are evaluated left to right.</p></section>
+<section class="qa" id="q12"><h2>12. Algorithm to convert infix to postfix using a stack.</h2><ol><li>Initialize an empty operator stack and empty output.</li><li>Scan the infix expression from left to right.</li><li>If the token is an operand, append it to output.</li><li>If it is an opening parenthesis, push it.</li><li>If it is a closing parenthesis, pop operators to output until an opening parenthesis is found; discard the pair.</li><li>If it is an operator, pop operators with higher precedence; also pop equal-precedence operators if the current operator is left-associative. Then push the current operator.</li><li>At the end, pop all remaining operators. Unmatched parentheses indicate invalid input.</li></ol><p>Parentheses are not included in postfix output.</p></section>
+<section class="qa" id="q13"><h2>13. Algorithm for evaluation of a valid postfix expression.</h2><ol><li>Create an empty stack of operands.</li><li>Scan tokens from left to right.</li><li>If token is an operand, push its value.</li><li>If token is an operator, pop operand2 and then operand1.</li><li>Compute operand1 operator operand2 and push the result.</li><li>After all tokens, the stack must contain exactly one value; that is the answer.</li></ol><p>Check for stack underflow and division by zero. For subtraction and division, operand order is important.</p></section>
+<section class="qa" id="q14"><h2>14. Evaluate the postfix expressions for a=4, b=3, c=2 and d=5.</h2><h3>(i) abc*+d-</h3><div class="tbl"><table><tr><th>Token</th><th>Operation</th><th>Stack (bottom → top)</th></tr><tr><td>a</td><td>Push 4</td><td>4</td></tr><tr><td>b</td><td>Push 3</td><td>4, 3</td></tr><tr><td>c</td><td>Push 2</td><td>4, 3, 2</td></tr><tr><td>*</td><td>3 × 2 = 6</td><td>4, 6</td></tr><tr><td>+</td><td>4 + 6 = 10</td><td>10</td></tr><tr><td>d</td><td>Push 5</td><td>10, 5</td></tr><tr><td>-</td><td>10 − 5 = 5</td><td>5</td></tr></table></div><p><b>Result = 5.</b></p><h3>(ii) ab+c$d+</h3><p>Using <code>$</code> as exponentiation: a+b = 4+3 = 7; c$d = 2^5 = 32; final sum = 7+32+5? Wait, postfix order is <code>a b + c $ d +</code>: after a+b, the stack is 7; then c is pushed and $ requires two operands, so this expression is invalid because only one operand is available for $.</p><div class="note">The supplied expression <code>ab+c$d+</code> is not a valid postfix expression as written: after <code>ab+</code>, only one stack value remains, so <code>$</code> has no second operand. Please verify whether the intended expression is <code>abc$+d+</code> (which evaluates to 39) or another ordering.</div></section>
+<section class="qa" id="q15"><h2>15. C program to simulate single-lane vehicle parking using a stack.</h2><p>The stack models a single lane: the last vehicle parked must leave first. A vehicle can enter by push and leave by pop.</p><pre class="code">#include &lt;stdio.h&gt;
+#define MAX 20
+int car[MAX], top = -1;
+void arrive(int number) {
+    if (top == MAX - 1) puts("Parking full");
+    else { car[++top] = number; printf("Vehicle %d parked\n", number); }
+}
+void depart(void) {
+    if (top == -1) puts("Parking empty");
+    else printf("Vehicle %d leaves\n", car[top--]);
+}
+void display(void) {
+    if (top == -1) puts("No vehicles");
+    else for (int i = top; i &gt;= 0; --i) printf("%d ", car[i]);
+    puts("");
+}
+int main(void) {
+    int choice, number;
+    do {
+        printf("\n1.Park 2.Depart 3.Display 4.Exit: ");
+        scanf("%d", &amp;choice);
+        if (choice == 1) { scanf("%d", &amp;number); arrive(number); }
+        else if (choice == 2) depart();
+        else if (choice == 3) display();
+    } while (choice != 4);
+    return 0;
+}</pre></section>
+<section class="qa" id="q16"><h2>16. Define recursion. Explain the use of stack in recursion. Write factorial using recursion.</h2><p><b>Recursion</b> is a technique in which a function calls itself to solve a smaller instance of a problem. A base case stops the calls. Each call creates a stack frame containing parameters, local variables and the return address; calls return in LIFO order.</p><pre class="code">#include &lt;stdio.h&gt;
+long factorial(int n) {
+    if (n &lt; 0) return -1;
+    if (n == 0 || n == 1) return 1;
+    return n * factorial(n - 1);
+}
+int main(void) {
+    int n; scanf("%d", &amp;n);
+    if (n &lt; 0) puts("Invalid input");
+    else printf("%ld\n", factorial(n));
+    return 0;
+}</pre></section>
+<section class="qa" id="q17"><h2>17. Write recursive C functions for Fibonacci series and GCD.</h2><pre class="code">/* Fibonacci: F(0)=0, F(1)=1 */
+int fib(int n) {
+    if (n &lt;= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+/* Euclid's algorithm; gcd(a,0)=|a| */
+int gcd(int a, int b) {
+    if (b == 0) return a &lt; 0 ? -a : a;
+    return gcd(b, a % b);
+}</pre><p>To print Fibonacci values up to a count n, call <code>fib(i)</code> for i from 0 to n−1. The simple recursive Fibonacci function is exponential-time; iterative generation is more efficient. Euclid's GCD algorithm takes O(log(min(a,b))) time.</p></section>
+<section class="qa" id="q18"><h2>18. C program to solve Tower of Hanoi using recursion.</h2><p>Move n disks from source to destination using auxiliary. Only one disk moves at a time; a larger disk cannot be placed on a smaller disk.</p><pre class="code">#include &lt;stdio.h&gt;
+void hanoi(int n, char source, char auxiliary, char destination) {
+    if (n == 1) {
+        printf("Move disk 1 from %c to %c\n", source, destination);
+        return;
+    }
+    hanoi(n - 1, source, destination, auxiliary);
+    printf("Move disk %d from %c to %c\n", n, source, destination);
+    hanoi(n - 1, auxiliary, source, destination);
+}
+int main(void) {
+    int n; scanf("%d", &amp;n);
+    if (n &gt; 0) hanoi(n, 'A', 'B', 'C');
+    return 0;
+}</pre><p>Minimum moves: 2<sup>n</sup> − 1. Time complexity O(2ⁿ).</p></section>
+<section class="qa" id="q19"><h2>19. Define queue. Algorithms for insert, delete and display in a linear queue using arrays.</h2><p>A <b>queue</b> is a linear data structure that follows <b>First In, First Out (FIFO)</b>. Insertion is at the rear and deletion is at the front. Initially, front = rear = −1.</p><pre class="code">ENQUEUE(x):
+ if rear == MAX-1: overflow
+ else if front == -1: front = 0
+ rear = rear + 1
+ Q[rear] = x
+
+DEQUEUE():
+ if front == -1 or front &gt; rear: underflow
+ x = Q[front]
+ if front == rear: front = rear = -1
+ else front = front + 1
+ return x
+
+DISPLAY():
+ if front == -1: empty
+ else print Q[front] through Q[rear]</pre></section>
+<section class="qa" id="q20"><h2>20. Define circular queue. Algorithms for insert, delete and display.</h2><p>A <b>circular queue</b> treats the last array position as connected to the first, so freed positions can be reused. Initially front = rear = −1.</p><pre class="code">ENQUEUE(x):
+ if (rear + 1) % MAX == front: overflow
+ else if front == -1: front = rear = 0
+ else rear = (rear + 1) % MAX
+ Q[rear] = x
+
+DEQUEUE():
+ if front == -1: underflow
+ x = Q[front]
+ if front == rear: front = rear = -1
+ else front = (front + 1) % MAX
+ return x
+
+DISPLAY():
+ if front == -1: empty
+ i = front
+ repeat print Q[i]; if i == rear stop
+       i = (i + 1) % MAX</pre></section>
+<section class="qa" id="q21"><h2>21. List and explain different types of queues.</h2><ul><li><b>Linear queue:</b> insertion at rear and deletion at front; FIFO.</li><li><b>Circular queue:</b> the last position wraps to the first, reusing freed array locations.</li><li><b>Deque (double-ended queue):</b> insertion and deletion are allowed at both front and rear. Input-restricted deque limits insertion to one end; output-restricted deque limits deletion to one end.</li><li><b>Priority queue:</b> removal is based on priority; items with higher priority are served first. Ties may follow FIFO.</li></ul></section>
+<section class="qa" id="q22"><h2>22. Define linear queue. C program to implement a linear queue using arrays.</h2><pre class="code">#include &lt;stdio.h&gt;
+#define MAX 5
+int q[MAX], front = -1, rear = -1;
+void insert(int x) {
+    if (rear == MAX - 1) puts("Queue overflow");
+    else {
+        if (front == -1) front = 0;
+        q[++rear] = x;
+    }
+}
+void deleteItem(void) {
+    if (front == -1) puts("Queue underflow");
+    else {
+        printf("Deleted: %d\n", q[front++]);
+        if (front &gt; rear) front = rear = -1;
+    }
+}
+void display(void) {
+    if (front == -1) puts("Queue is empty");
+    else for (int i = front; i &lt;= rear; i++) printf("%d ", q[i]);
+    puts("");
+}
+int main(void) {
+    int ch, x;
+    do {
+        printf("\n1.Insert 2.Delete 3.Display 4.Exit: ");
+        scanf("%d", &amp;ch);
+        switch (ch) {
+        case 1: scanf("%d", &amp;x); insert(x); break;
+        case 2: deleteItem(); break;
+        case 3: display(); break;
+        }
+    } while (ch != 4);
+    return 0;
+}</pre></section>
+<section class="qa" id="q23"><h2>23. Drawback of linear queue. C program to implement circular queue using arrays.</h2><p>In a linear array queue, deleted positions at the beginning cannot be reused without shifting. Thus, rear may reach MAX−1 even when there are free positions before front (false overflow). A circular queue solves this using modulo arithmetic.</p><pre class="code">#include &lt;stdio.h&gt;
+#define MAX 5
+int q[MAX], front = -1, rear = -1;
+void insert(int x) {
+    if ((rear + 1) % MAX == front) { puts("Queue full"); return; }
+    if (front == -1) front = rear = 0;
+    else rear = (rear + 1) % MAX;
+    q[rear] = x;
+}
+void deleteItem(void) {
+    if (front == -1) { puts("Queue empty"); return; }
+    printf("Deleted: %d\n", q[front]);
+    if (front == rear) front = rear = -1;
+    else front = (front + 1) % MAX;
+}
+void display(void) {
+    if (front == -1) { puts("Queue empty"); return; }
+    int i = front;
+    while (1) {
+        printf("%d ", q[i]);
+        if (i == rear) break;
+        i = (i + 1) % MAX;
+    }
+    puts("");
+}
+int main(void) {
+    int ch, x;
+    do {
+        printf("\n1.Insert 2.Delete 3.Display 4.Exit: ");
+        scanf("%d", &amp;ch);
+        if (ch == 1) { scanf("%d", &amp;x); insert(x); }
+        else if (ch == 2) deleteItem();
+        else if (ch == 3) display();
+    } while (ch != 4);
+    return 0;
+}</pre></section>
+<section class="qa" id="q24"><h2>24. DSA Lab Programs</h2><p>The question bank lists “DSA Lab Programs” without specifying the individual programs on page 2. Use the prescribed laboratory manual/program list for the exact set. The topics covered in this Question Bank 1 include:</p><ul><li>Array operations, linear search, binary search and bubble sort.</li><li>Structures and array of structures; product order summary.</li><li>Stack operations and stack applications.</li><li>Infix-to-postfix conversion and postfix evaluation.</li><li>Recursion: factorial, Fibonacci, GCD and Tower of Hanoi.</li><li>Linear and circular queue operations.</li></ul><div class="note">The uploaded Question Bank 1 PDF names only “DSA Lab Programs” for Question 24; no detailed list is provided in that PDF.</div></section>
+<footer class="muted">Data Structures and Applications · 1BCS305 · Prepared for student learning by Prof. Kiran Mudaraddi.</footer></main></body></html>
